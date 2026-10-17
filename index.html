@@ -4,283 +4,281 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Ortzi — Générateur de documents</title>
+<title>Ortzia — Générateur de devis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
 <style>
+/* =====================================================================
+   CHARTE ORTZIA — seul endroit où sont définies couleurs et typographie.
+   Le document (aperçu, PDF, impression) et l'interface puisent ici.
+   ===================================================================== */
 :root {
-  --marine:#14224A;
-  --bleu:#2E6BF2;
-  --bleu-med:#5B8DEF;
-  --peri:#A8B8EC;
-  --peri-soft:#EAEEFB;
-  --cream:#F5F3EF;
-  --ink:#2B3A4A;
-  --muted:#6B7885;
-  --line:#E4E8EE;
-  --line-soft:#EEF1F6;
-  --serif:'Fraunces', Georgia, 'Times New Roman', serif;
-  --sans:'Inter', system-ui, -apple-system, sans-serif;
-  --sh-sm:0 1px 2px rgba(20,34,74,.06), 0 1px 3px rgba(20,34,74,.04);
-  --sh-md:0 4px 16px rgba(20,34,74,.08), 0 1px 4px rgba(20,34,74,.05);
-  --sh-lg:0 18px 50px rgba(20,34,74,.16);
-  --grad-marine:linear-gradient(135deg, #14224A 0%, #1E3468 48%, #2E4E9E 100%);
-  --r:14px;
-  --r-sm:9px;
+  /* Document */
+  --petrole:#24728D;        /* bandeau d'en-tête */
+  --petrole-fonce:#1A5266;  /* bloc TOTAL TTC */
+  --gris-clair:#F3F6F7;     /* bloc Émetteur */
+  --beige:#E8D5B5;          /* bandeau garantie */
+  --beige-texte:#4A3B22;
+  --titre:#1D2A30;          /* texte fort */
+  --texte:#3B4A51;          /* texte courant */
+  --texte-doux:#7A888E;     /* libellés, détails */
+  --ligne:#DDE4E7;
+  --ligne-forte:#5E7178;
+  /* Logo : dégradé bleu nuit -> bleu clair */
+  --logo-nuit:#123C8F;
+  --logo-ciel:#62AEEC;
+  --grad-logo:linear-gradient(100deg, var(--logo-nuit) 0%, #2F6FD0 55%, var(--logo-ciel) 100%);
+  /* Interface */
+  --ui-fond:#EDF1F3;
+  --ui-carte:#FFFFFF;
+  --ui-focus:rgba(36,114,141,.16);
+  --danger:#B23A2E;
+  /* Typographie */
+  --sans:'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --capitales:.24em;        /* interlettrage des titres de section */
+  --r:12px;
+  --r-sm:8px;
 }
-* { box-sizing: border-box; }
+
+* { box-sizing:border-box; }
 body {
-  margin:0;
-  background:
-    radial-gradient(1100px 500px at 88% -8%, rgba(168,184,236,.28), transparent 60%),
-    radial-gradient(900px 480px at -6% 108%, rgba(91,141,239,.16), transparent 55%),
-    var(--cream);
-  font-family:var(--sans); color:var(--ink);
-  -webkit-font-smoothing:antialiased;
+  margin:0; background:var(--ui-fond); color:var(--texte);
+  font-family:var(--sans); font-weight:400; -webkit-font-smoothing:antialiased;
 }
-.wrap { display:flex; gap:28px; padding:28px; flex-wrap:wrap; align-items:flex-start; }
-.editor { flex:1 1 360px; max-width:468px; display:flex; flex-direction:column; gap:16px; }
 
-.brandRow { display:flex; align-items:baseline; gap:12px; padding:2px 4px 6px; }
-.brand { font-family:var(--serif); font-size:38px; font-weight:600; letter-spacing:-1.5px; color:var(--marine); line-height:1; position:relative; }
-.brand::after { content:"•"; color:var(--bleu); font-size:18px; margin-left:3px; vertical-align:middle; }
-.brandSub { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:2.5px; }
+/* ---------- Interface ---------- */
+.wrap { display:grid; grid-template-columns:var(--editeur-l, 440px) 14px 1fr; gap:10px; padding:24px 28px; align-items:start; }
 
-.card {
-  background:rgba(255,255,255,.86); backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.7);
-  border-radius:var(--r); padding:18px; box-shadow:var(--sh-sm);
-  transition:box-shadow .25s ease, transform .25s ease;
+/* Poignée de redimensionnement de la colonne de saisie */
+.resizer { position:sticky; top:24px; height:calc(100vh - 48px); cursor:col-resize; display:flex; justify-content:center; touch-action:none; }
+.resizer::before { content:""; width:2px; height:100%; border-radius:2px; background:transparent; transition:background .15s ease; }
+.resizer::after { content:""; position:absolute; top:50%; left:50%; width:6px; height:44px; margin:-22px 0 0 -3px; border-radius:4px; background:var(--ligne); transition:background .15s ease; }
+.resizer:hover::before, .redim .resizer::before { background:var(--petrole); opacity:.35; }
+.resizer:hover::after, .redim .resizer::after { background:var(--petrole); }
+.redim, .redim * { cursor:col-resize !important; user-select:none !important; }
+.editor { display:flex; flex-direction:column; gap:14px; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow-y:auto; padding:2px 6px 24px 2px; }
+
+.brandRow { display:flex; align-items:center; gap:14px; padding:0 4px 4px; }
+.brandLogo { height:58px; width:auto; display:block; }
+.brandSub { font-size:9.5px; color:var(--texte-doux); font-weight:500; text-transform:uppercase; letter-spacing:var(--capitales); border-left:1px solid var(--ligne); padding-left:14px; line-height:1.6; }
+
+.card { background:var(--ui-carte); border:1px solid var(--ligne); border-radius:var(--r); padding:16px 16px 14px; }
+.h { display:block; font-size:9.5px; font-weight:600; color:var(--petrole); text-transform:uppercase; letter-spacing:var(--capitales); margin-bottom:12px; }
+
+label.fl { font-size:10.5px; color:var(--texte-doux); font-weight:500; display:block; margin-bottom:4px; }
+input, textarea {
+  width:100%; border:1px solid var(--ligne); background:#fff; border-radius:var(--r-sm);
+  padding:8px 10px; font-size:12.5px; font-family:inherit; color:var(--titre);
+  transition:border-color .15s ease, box-shadow .15s ease;
 }
-.card:hover { box-shadow:var(--sh-md); }
-
-.h {
-  font-size:10.5px; font-weight:700; color:var(--bleu);
-  text-transform:uppercase; letter-spacing:1.4px;
-  display:flex; align-items:center; gap:8px; margin-bottom:13px;
-}
-.h::before { content:""; width:14px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--bleu),var(--peri)); }
-
-label.fl { font-size:10.5px; color:var(--muted); font-weight:500; display:block; margin-bottom:5px; letter-spacing:.2px; }
-input {
-  width:100%; border:1px solid var(--line); background:#fff; border-radius:var(--r-sm);
-  padding:9px 11px; font-size:13px; font-family:inherit; color:var(--ink);
-  transition:border-color .18s ease, box-shadow .18s ease;
-}
-input::placeholder { color:#AEB7C1; }
-input:focus { outline:none; border-color:var(--bleu); box-shadow:0 0 0 3px rgba(46,107,242,.14); }
+input::placeholder, textarea::placeholder { color:#A9B5BA; }
+input:focus, textarea:focus { outline:none; border-color:var(--petrole); box-shadow:0 0 0 3px var(--ui-focus); }
 input[type=number] { font-variant-numeric:tabular-nums; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+.fld { margin-bottom:9px; }
+.card > .fld:last-child, .card > .grid2:last-child .fld, .card > .grid3:last-child .fld { margin-bottom:0; }
 
-.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.fld { margin-bottom:10px; }
-.fld:last-child { margin-bottom:0; }
+.toggle { display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--titre); cursor:pointer; user-select:none; margin-bottom:10px; }
+.toggle input { width:16px; height:16px; margin:0; accent-color:var(--petrole); flex-shrink:0; }
+.toggle.off { color:var(--texte-doux); cursor:default; }
 
-button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inherit; font-weight:600; transition:all .18s ease; }
-.btn { padding:13px 18px; font-size:14px; width:100%; letter-spacing:.2px; }
-.btnDark { background:var(--grad-marine); color:#fff; box-shadow:0 6px 18px rgba(20,34,74,.24); }
-.btnDark:hover { transform:translateY(-1px); box-shadow:0 10px 26px rgba(20,34,74,.30); }
-.btnDark:active { transform:translateY(0); }
+button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inherit; font-weight:500; transition:all .15s ease; }
+.btn { padding:12px 16px; font-size:13.5px; width:100%; }
+.btnMain { background:var(--petrole); color:#fff; }
+.btnMain:hover { background:var(--petrole-fonce); }
+.btnLight { background:#fff; color:var(--titre); border:1px solid var(--ligne); width:100%; padding:10px 14px; font-size:12.5px; }
+.btnLight:hover { border-color:var(--petrole); color:var(--petrole); }
+.btnLight:disabled { opacity:.5; cursor:default; }
 
-.chip {
-  border:1px solid var(--line); background:#fff; color:var(--ink);
-  border-radius:22px; padding:7px 14px; font-size:12px; font-weight:500;
-}
-.chip:hover { border-color:var(--peri); background:var(--peri-soft); }
-.chip.active { background:var(--bleu); color:#fff; border-color:var(--bleu); box-shadow:0 4px 12px rgba(46,107,242,.28); }
+.chip { border:1px solid var(--ligne); background:#fff; color:var(--titre); border-radius:20px; padding:6px 13px; font-size:12px; }
+.chip:hover { border-color:var(--petrole); }
+.chip.active { background:var(--petrole); color:#fff; border-color:var(--petrole); }
 
-.docTabs { display:flex; gap:7px; flex-wrap:wrap; }
-.docTab { flex:1 1 auto; border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:var(--r-sm); padding:10px 8px; font-size:11.5px; font-weight:600; text-align:center; }
-.docTab:hover { border-color:var(--peri); color:var(--marine); }
-.docTab.active { background:var(--grad-marine); color:#fff; border-color:transparent; box-shadow:0 5px 14px rgba(20,34,74,.22); }
+.docTabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.docTab { border:1px solid var(--ligne); background:#fff; color:var(--texte-doux); padding:9px 8px; font-size:11.5px; text-align:center; }
+.docTab:hover { border-color:var(--petrole); color:var(--titre); }
+.docTab.active { background:var(--petrole); color:#fff; border-color:var(--petrole); }
 
-.row { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:12px; }
-.row:last-child { margin-bottom:0; }
-.addChip { border:1px dashed var(--bleu); background:var(--peri-soft); color:var(--bleu); border-radius:var(--r-sm); padding:6px 11px; font-size:11.5px; font-weight:600; }
-.addChip:hover { background:var(--bleu); color:#fff; border-style:solid; }
-.addChip.custom { border-color:var(--muted); color:var(--muted); background:#F4F6F8; }
-.addChip.custom:hover { background:var(--muted); color:#fff; }
+.row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.addChip { border:1px dashed var(--petrole); background:#F2F7F9; color:var(--petrole); padding:5px 10px; font-size:11px; }
+.addChip:hover { background:var(--petrole); color:#fff; border-style:solid; }
+.addChip.custom { border-color:var(--texte-doux); color:var(--texte-doux); background:#F5F7F8; }
+.addChip.custom:hover { background:var(--texte-doux); color:#fff; }
 
-.ligne { display:flex; gap:7px; margin-bottom:7px; align-items:center; }
-.del { background:#FBE9E7; color:#C0392B; border-radius:var(--r-sm); width:32px; height:32px; font-size:18px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
-.del:hover { background:#C0392B; color:#fff; }
+.ligne { border:1px solid var(--ligne); border-radius:var(--r-sm); padding:8px; margin-bottom:7px; background:#FAFBFC; }
+.ligneHaut { display:flex; gap:6px; align-items:center; }
+.ligneHaut .lab { flex:1; }
+.ligneHaut .qte { width:54px; }
+.ligneHaut .pu { width:86px; }
+.ligne .det { margin-top:6px; font-size:11.5px; padding:6px 10px; }
+.del { background:#F8E9E7; color:var(--danger); width:30px; height:30px; font-size:17px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
+.del:hover { background:var(--danger); color:#fff; }
+.colsLigne { display:flex; gap:6px; font-size:9.5px; color:var(--texte-doux); margin:0 0 4px; padding:0 9px; }
+.colsLigne span:first-child { flex:1; }
 
-.hint { font-size:11px; color:var(--muted); text-align:center; margin:0; }
+.hint { font-size:10.5px; color:var(--texte-doux); text-align:center; margin:6px 0 0; }
+.warn { font-size:11px; color:#7A5A12; background:#FBF4E4; border:1px solid #EAD9AE; border-radius:var(--r-sm); padding:9px 11px; line-height:1.5; margin:10px 0 0; }
 
-/* Pendant la capture PDF : ni ombre ni coins arrondis, qui n'ont pas de sens
-   sur une page imprimée, et fond blanc franc. */
-.enCapture, .enCapture .docHeader, .enCapture .cgvHead {
-  box-shadow:none !important; border-radius:0 !important;
-}
-
-/* --- Editeur de CGV (tiroir) --- */
-.btnLight { background:#fff; color:var(--marine); border:1px solid var(--line); width:100%; padding:11px 16px; font-size:13px; }
-.btnLight:hover { border-color:var(--bleu); color:var(--bleu); background:var(--peri-soft); }
-.cgvEtat { font-size:10.5px; color:var(--muted); margin:8px 0 0; text-align:center; }
-.cgvEtat b { color:var(--bleu); font-weight:600; }
-
-.drawer { position:fixed; inset:0; background:rgba(20,34,74,.42); z-index:50; display:none; }
+/* --- Éditeur de CGV (tiroir) --- */
+.cgvEtat { font-size:10.5px; color:var(--texte-doux); margin:8px 0 0; text-align:center; }
+.cgvEtat b { color:var(--petrole); font-weight:600; }
+.drawer { position:fixed; inset:0; background:rgba(16,40,50,.42); z-index:50; display:none; }
 .drawer.open { display:flex; justify-content:flex-end; }
-.drawerPanel {
-  background:var(--cream); width:min(580px,100%); height:100%;
-  display:flex; flex-direction:column; box-shadow:-22px 0 60px rgba(20,34,74,.32);
-}
-.drawerHead {
-  background:var(--grad-marine); color:#fff; padding:16px 20px;
-  display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
-}
-.drawerTitle { font-family:var(--serif); font-size:17px; font-weight:600; letter-spacing:-.3px; }
-.drawerClose { background:rgba(255,255,255,.14); color:#fff; width:30px; height:30px; font-size:17px; line-height:1; }
-.drawerClose:hover { background:rgba(255,255,255,.28); }
-.drawerNote { font-size:11px; color:#8A6D00; background:#FDF6E3; border-bottom:1px solid #EFD9A0; padding:9px 20px; line-height:1.45; flex-shrink:0; }
+.drawerPanel { background:var(--ui-fond); width:min(580px,100%); height:100%; display:flex; flex-direction:column; box-shadow:-20px 0 50px rgba(16,40,50,.28); }
+.drawerHead { background:var(--petrole); color:#fff; padding:15px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.drawerTitle { font-size:15px; font-weight:300; font-style:italic; }
+.drawerClose { background:rgba(255,255,255,.16); color:#fff; width:30px; height:30px; font-size:17px; line-height:1; }
+.drawerClose:hover { background:rgba(255,255,255,.3); }
+.drawerNote { font-size:11px; color:#7A5A12; background:#FBF4E4; border-bottom:1px solid #EAD9AE; padding:9px 20px; line-height:1.45; margin:0; flex-shrink:0; }
 .drawerBody { flex:1; overflow-y:auto; padding:14px 20px; }
-.drawerFoot { flex-shrink:0; background:#fff; border-top:1px solid var(--line); padding:12px 20px; display:flex; gap:8px; flex-wrap:wrap; }
+.drawerFoot { flex-shrink:0; background:#fff; border-top:1px solid var(--ligne); padding:12px 20px; display:flex; gap:8px; flex-wrap:wrap; }
 .drawerFoot .miniBtn { flex:1 1 auto; }
-
-.artCard { background:#fff; border:1px solid var(--line); border-radius:var(--r-sm); padding:12px; margin-bottom:9px; }
-.artNum { font-size:9.5px; font-weight:700; color:var(--bleu); letter-spacing:1px; text-transform:uppercase; margin-bottom:7px; }
-.artCard textarea {
-  width:100%; border:1px solid var(--line); background:#fff; border-radius:var(--r-sm);
-  padding:9px 11px; font-size:12.5px; font-family:inherit; color:var(--ink);
-  line-height:1.5; resize:vertical; min-height:96px;
-  transition:border-color .18s ease, box-shadow .18s ease;
-}
-.artCard textarea:focus { outline:none; border-color:var(--bleu); box-shadow:0 0 0 3px rgba(46,107,242,.14); }
+.artCard { background:#fff; border:1px solid var(--ligne); border-radius:var(--r-sm); padding:12px; margin-bottom:9px; }
+.artNum { font-size:9px; font-weight:600; color:var(--petrole); letter-spacing:var(--capitales); text-transform:uppercase; margin-bottom:7px; }
+.artCard textarea { line-height:1.5; resize:vertical; min-height:96px; font-size:12px; }
 .artTools { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
-.miniBtn {
-  background:#F4F6F8; color:var(--ink); border:1px solid var(--line);
-  border-radius:var(--r-sm); padding:6px 11px; font-size:11.5px; font-weight:600;
-}
-.miniBtn:hover { border-color:var(--bleu); color:var(--bleu); background:var(--peri-soft); }
-.miniBtn.danger:hover { border-color:#C0392B; color:#C0392B; background:#FBE9E7; }
+.miniBtn { background:#F5F7F8; color:var(--titre); border:1px solid var(--ligne); padding:6px 11px; font-size:11.5px; }
+.miniBtn:hover { border-color:var(--petrole); color:var(--petrole); }
+.miniBtn.danger:hover { border-color:var(--danger); color:var(--danger); background:#F8E9E7; }
 .miniBtn:disabled { opacity:.35; cursor:default; }
-.miniBtn:disabled:hover { border-color:var(--line); color:var(--ink); background:#F4F6F8; }
-.warn { font-size:11.5px; color:#8A6D00; background:#FDF6E3; border:1px solid #EFD9A0; border-radius:var(--r-sm); padding:10px 12px; line-height:1.5; margin:12px 0 0; }
 
-/* ---------- Document preview ---------- */
-.previewWrap { flex:1 1 480px; display:flex; justify-content:center; }
-.doc {
-  background:#fff; width:210mm; max-width:100%; min-height:297mm;
-  padding:15mm 17mm; box-shadow:var(--sh-lg); border-radius:6px;
-  font-size:11.2px; display:flex; flex-direction:column;
+/* =====================================================================
+   DOCUMENT — pages A4 de taille fixe. Le contenu est réparti page par
+   page par paginer() : l'aperçu est exactement ce qui sera exporté.
+   ===================================================================== */
+.apercu { min-width:0; }
+.scaler { transform-origin:top left; width:210mm; }
+.pages { display:flex; flex-direction:column; gap:22px; }
+
+.page {
+  width:210mm; height:297mm; background:#fff; position:relative; overflow:hidden;
+  display:flex; flex-direction:column; padding:9mm 11mm 6mm;
+  box-shadow:0 10px 40px rgba(16,40,50,.13);
+  font-family:var(--sans); font-size:9.4px; font-weight:300; line-height:1.5; color:var(--texte);
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
-.docHeader {
-  display:flex; justify-content:space-between; align-items:center;
-  background:var(--grad-marine); margin:-15mm -17mm 8mm; padding:11mm 17mm; color:#fff;
-  position:relative; overflow:hidden; border-radius:6px 6px 0 0;
-}
-.docHeader::after {
-  content:""; position:absolute; right:-40px; top:-60px; width:220px; height:220px;
-  background:radial-gradient(circle, rgba(168,184,236,.45), transparent 68%); pointer-events:none;
-}
-.docBrandRow { display:flex; align-items:center; gap:15px; position:relative; z-index:1; }
-.docMark { height:50px; width:auto; display:block; flex-shrink:0; }
-.docWordmark { height:52px; width:auto; display:block; flex-shrink:0; }
-.docBrand { font-family:var(--serif); font-size:34px; font-weight:600; letter-spacing:-1.4px; position:relative; z-index:1; }
-.dot { color:var(--peri); margin-left:2px; }
-.docTitle { font-family:var(--serif); font-size:22px; font-weight:600; text-align:right; letter-spacing:-.5px; position:relative; z-index:1; }
-.docSub, .docMeta { font-size:11px; color:var(--peri); text-align:right; position:relative; z-index:1; }
-.docMeta { font-size:10px; margin-top:3px; color:#C7D2F0; }
+.pgBody { flex:1 1 0; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:4.6mm; padding-top:5mm; }
+.pgBody > * { flex-shrink:0; }
 
-.parties { display:flex; gap:12px; margin-bottom:18px; }
-.partie { flex:1; border:1px solid var(--line); border-radius:8px; padding:12px; }
-.partie.grey { background:var(--peri-soft); border-color:transparent; }
-.pLabel { font-size:8.5px; font-weight:700; color:var(--bleu); letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
-.pStrong { font-size:12px; font-weight:700; margin-bottom:4px; color:var(--marine); }
-.pLine { font-size:10.5px; color:var(--muted); line-height:1.55; }
+/* En-tête page 1 */
+.pgHead { flex-shrink:0; background:var(--petrole); color:#fff; display:flex; align-items:center; height:41mm; padding:0 8mm 0 7mm; }
+.pgHead .logo { height:31mm; width:auto; display:block; }
+.pgHead .sep { align-self:stretch; width:1px; background:rgba(255,255,255,.28); margin:0 auto 0 7mm; }
+.pgHead .droite { text-align:right; }
+.docTitre { font-size:31px; font-weight:300; font-style:italic; line-height:1.1; letter-spacing:-.3px; }
+.docSous { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; margin:2mm 0 2.4mm; opacity:.92; }
+.docMeta { font-size:9px; line-height:1.55; }
 
-table { width:100%; border-collapse:separate; border-spacing:0; margin-bottom:18px; border-radius:8px; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
-th { background:var(--marine); color:#fff; font-size:9.5px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; padding:9px 12px; text-align:right; }
-th.left { text-align:left; }
-td { border-bottom:1px solid var(--line-soft); padding:10px 12px; vertical-align:middle; }
-tr:last-child td { border-bottom:none; }
-td.right { text-align:right; font-variant-numeric:tabular-nums; }
-td.grey { background:var(--peri-soft); }
-.tdStrong { font-size:11.5px; font-weight:600; color:var(--marine); }
-.tdDesc { font-size:9.5px; color:#8A97A3; margin-top:3px; line-height:1.4; }
+/* En-tête des pages suivantes */
+.pgHeadSuite { flex-shrink:0; background:var(--petrole); color:#fff; display:flex; align-items:center; justify-content:space-between; height:13mm; padding:0 7mm; }
+.pgHeadSuite .logo { height:9.5mm; width:auto; display:block; }
+.pgHeadSuite .t { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; }
 
-.bottom { display:flex; gap:18px; margin-bottom:18px; }
-.leftCol { flex:1; }
-.recBig { font-family:var(--serif); font-size:18px; font-weight:600; margin-bottom:4px; color:var(--marine); }
-.condList { margin:5px 0 0; padding:0; list-style:none; font-size:10px; color:var(--muted); line-height:1.7; }
-.condList li { padding-left:14px; position:relative; }
-.condList li::before { content:""; position:absolute; left:0; top:7px; width:5px; height:5px; border-radius:50%; background:var(--peri); }
+/* En-tête de la page CGV */
+.pgHeadCgv { flex-shrink:0; background:var(--petrole); color:#fff; padding:5.5mm 7mm 5mm; }
+.pgHeadCgv .t { font-size:25px; font-weight:300; font-style:italic; line-height:1.1; }
+.pgHeadCgv .s { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; margin-top:2mm; opacity:.92; }
 
-.totaux { width:238px; align-self:flex-start; border-radius:8px; overflow:hidden; box-shadow:0 0 0 1px var(--line); }
-.totRow { display:flex; justify-content:space-between; padding:8px 12px; font-size:11px; border-bottom:1px solid var(--line-soft); font-variant-numeric:tabular-nums; }
-.totRow.hi { background:var(--bleu); color:#fff; font-weight:700; border:none; font-size:12px; }
-.totRow.sub { background:#F7F9FC; font-size:10.5px; color:var(--muted); }
-.totRow:last-child { border-bottom:none; }
+/* Titres de section en petites capitales espacées */
+.lab { font-size:7.4px; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; color:var(--petrole); margin-bottom:1.6mm; }
 
-.accord { border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:16px; background:#FBFCFE; }
-.sigs { display:flex; gap:12px; margin-bottom:16px; }
-.sig { flex:1; border:1px solid var(--line); border-radius:8px; padding:12px; min-height:82px; background:#FBFCFE; }
-.docFoot { font-size:9px; color:#8A97A3; text-align:center; border-top:1px solid var(--line); padding-top:12px; line-height:1.5; }
-.legal { font-size:9px; color:var(--muted); line-height:1.6; margin-bottom:14px; }
-.legal strong { color:#C0392B; }
+.parties { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+.bloc { padding:4mm 4.6mm; }
+.bloc.emet { background:var(--gris-clair); }
+.bloc.client { border:1px solid var(--ligne); }
+.raison { font-size:11.6px; font-weight:600; color:var(--titre); margin-bottom:1mm; }
+.raison small { font-size:8.6px; font-weight:400; color:var(--texte); margin-left:3px; }
+.kv { line-height:1.6; }
+.kv .k { color:var(--texte-doux); margin-right:5px; }
+.kv .v { color:var(--titre); font-weight:400; }
+.mini { font-size:8.4px; line-height:1.5; margin-bottom:1.2mm; }
 
-/* Une facture n'emporte pas les CGV. Deux classes : la spécificité l'emporte
-   sur le .cgvWrap { display:flex !important } de la feuille d'impression. */
-.cgvWrap.sansCGV { display:none !important; }
+.objet { color:var(--titre); font-size:10px; font-weight:400; }
 
-/* --- Page CGV --- */
-.cgvWrap { width:100%; margin-top:28px; display:flex; justify-content:center; }
-.cgvPage { padding:13mm 17mm; }
-.cgvHead {
-  display:flex; justify-content:space-between; align-items:baseline;
-  background:var(--grad-marine); color:#fff; margin:-13mm -17mm 6mm; padding:6mm 17mm;
-  font-family:var(--serif); font-size:14px; font-weight:600; letter-spacing:-.3px; border-radius:6px 6px 0 0;
-}
-.cgvHeadSub { font-family:var(--sans); font-size:9.5px; font-weight:400; color:var(--peri); }
-.cgvCols { column-count:2; column-gap:18px; }
-.cgvArt { break-inside:avoid; margin-bottom:8px; }
-.cgvArtT { font-size:8.4px; font-weight:700; color:var(--bleu); margin-bottom:2px; }
-.cgvArtB { font-size:7.4px; color:#4A5560; line-height:1.45; text-align:justify; margin:0; }
-.cgvFoot { font-size:8px; color:var(--muted); text-align:center; margin-top:13px; border-top:1px solid var(--line); padding-top:9px; }
+/* Tableau des prestations */
+table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
+.presta col.cQte { width:12%; } .presta col.cPu { width:15%; } .presta col.cTva { width:10%; } .presta col.cTot { width:16%; }
+.presta th { font-size:7.2px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--texte-doux); padding:0 2mm 2mm; border-bottom:1.2px solid var(--ligne-forte); text-align:right; }
+.presta th.g { text-align:left; padding-left:0; }
+.presta th.c, .presta td.c { text-align:center; }
+.presta td { padding:2.4mm 2mm; border-bottom:1px solid var(--ligne); vertical-align:top; text-align:right; font-variant-numeric:tabular-nums; color:var(--titre); font-weight:400; }
+.presta td.g { text-align:left; padding-left:0; }
+.presta td.deduc { background:var(--gris-clair); }
+.dTitre { font-weight:600; font-size:9.8px; color:var(--titre); }
+.dDetail { font-size:7.8px; color:var(--texte-doux); font-weight:300; margin-top:.6mm; line-height:1.4; }
+.suiteNote { font-size:7.4px; color:var(--texte-doux); text-align:right; margin-top:1.4mm; font-style:italic; }
+
+/* Conditions + totaux */
+.bas { display:grid; grid-template-columns:1fr 72mm; gap:9mm; align-items:start; }
+.cond { font-size:8.8px; line-height:1.75; }
+.cond .k { color:var(--texte); }
+.cond .v { color:var(--titre); font-weight:500; }
+.totaux { font-variant-numeric:tabular-nums; }
+.tot { display:flex; justify-content:space-between; padding:2.1mm 2.4mm; border-bottom:1px solid var(--ligne); color:var(--titre); font-weight:400; }
+.tot.doux { color:var(--texte-doux); }
+.tot.ttc { background:var(--petrole-fonce); color:#fff; border:none; padding:2.8mm 2.4mm; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; font-size:8.6px; align-items:center; }
+.tot.ttc span:last-child { letter-spacing:0; font-size:10.5px; font-weight:600; }
+
+.garantie { background:var(--beige); color:var(--beige-texte); padding:3mm 4.6mm; font-weight:500; font-size:9px; }
+.note { font-size:8.4px; color:var(--texte); line-height:1.6; }
+.note strong { color:var(--danger); }
+
+.accord { border:1px solid var(--ligne); padding:4mm 4.6mm; min-height:36mm; }
+.accords { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
+.accord .kv { line-height:2; }
+.accord .pt { color:#B5C0C5; letter-spacing:1px; }
+.accord em { color:var(--texte-doux); }
+
+/* Pied de page légal */
+.pgFoot { flex-shrink:0; border-top:1px solid var(--ligne); padding-top:2.6mm; margin-top:3mm; font-size:7.2px; color:var(--texte-doux); text-align:center; line-height:1.55; position:relative; }
+.pgFoot .num { position:absolute; right:0; bottom:0; font-variant-numeric:tabular-nums; }
+
+/* Page CGV */
+.cgvCols { flex:1 1 0; min-height:0; column-count:2; column-gap:7mm; column-fill:auto; overflow:hidden; }
+.cgvArt { margin:0 0 1.8mm; }
+.cgvArtT { font-size:8px; font-weight:600; color:var(--petrole); margin-bottom:.5mm; break-after:avoid; }
+.cgvArtB { font-size:7.25px; color:var(--texte); line-height:1.42; text-align:justify; margin:0; font-weight:400; }
+.cgvMention { font-size:7.4px; font-style:italic; color:var(--petrole); margin-top:2mm; }
+
+/* Pendant la capture PDF : taille réelle, sans ombre */
+.enCapture .scaler { transform:none !important; }
+.enCapture .page { box-shadow:none; }
 
 @media print {
-  .no-print { display:none !important; }
-  .cgvWrap { page-break-before:always; break-before:page; margin-top:0; display:flex !important; }
-  .cgvPage { box-shadow:none; width:100%; min-height:0; padding:0; border-radius:0; }
-  .cgvHead { margin:0 0 5mm; padding:4mm 6mm; border-radius:0; background:var(--marine) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  @page { size:A4 portrait; margin:0; }
   body { background:#fff; }
-  .wrap { padding:0; gap:0; display:block; }
-  .previewWrap { display:block; }
-  .doc { box-shadow:none; width:100%; min-height:0; padding:0; display:block; border-radius:0; }
-  .docHeader { margin:0 0 6mm; padding:6mm 8mm; border-radius:0; background:var(--marine) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .docHeader::after { display:none; }
-  th, .totRow.hi, .partie.grey, td.grey, .totRow.sub, .cgvArtT, .pLabel { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .docMark, .docWordmark { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  table, .totaux { box-shadow:none; border:1px solid var(--line); }
-  .docFoot { margin-top:auto; }
-  @page { size:A4 portrait; margin:12mm; }
+  .no-print { display:none !important; }
+  .wrap { display:block; padding:0; }
+  .apercu { height:auto !important; }
+  .scaler { transform:none !important; }
+  .pages { display:block; }
+  .page { box-shadow:none; break-after:page; page-break-after:always; }
+  .page:last-child { break-after:auto; page-break-after:auto; }
 }
-@media (max-width:900px) {
-  .wrap { padding:16px; gap:18px; }
-  .doc { width:100%; min-height:0; padding:18px; }
-  .docHeader { margin:-18px -18px 16px; padding:16px 18px; }
-  .docMark { height:38px; }
-  .docWordmark { height:40px; }
-  .cgvPage { padding:18px; }
-  .cgvHead { margin:-18px -18px 14px; padding:12px 18px; }
-  .cgvCols { column-count:1; }
-  .bottom { flex-direction:column; }
-  .totaux { width:100%; }
+@media screen and (max-width:980px) {
+  .wrap { grid-template-columns:1fr; padding:16px; gap:18px; }
+  .editor { position:static; max-height:none; overflow:visible; }
+  .resizer { display:none; }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
- 
+
   <div class="editor no-print">
-    <div class="brandRow"><span class="brand">ortzi</span><span class="brandSub">Générateur de documents</span></div>
- 
+    <div class="brandRow">
+      <img class="brandLogo" src="logo-ortzia.png" alt="Ortzia — Agence web">
+      <span class="brandSub">Générateur<br>de devis</span>
+    </div>
+
     <div class="card">
       <span class="h">Type de document</span>
       <div class="docTabs" id="docTabs"></div>
       <p class="warn" id="factWarn" style="display:none">Une facture exige un SIRET et une numérotation séquentielle continue. À n'émettre qu'une fois la SAS immatriculée.</p>
     </div>
- 
+
     <div class="card">
       <span class="h">Références</span>
       <div class="grid2">
@@ -288,144 +286,106 @@ td.grey { background:var(--peri-soft); }
         <div class="fld"><label class="fl">Date</label><input id="date"></div>
       </div>
       <div class="grid2">
-        <div class="fld"><label class="fl">Réf. document lié</label><input id="refDevis" placeholder="DEV-2026-001"></div>
+        <div class="fld"><label class="fl">Valable jusqu'au (devis)</label><input id="validite"></div>
         <div class="fld"><label class="fl">Échéance (facture)</label><input id="echeance" placeholder="à réception"></div>
       </div>
+      <div class="fld"><label class="fl">Réf. document lié</label><input id="refDevis" placeholder="DEV-2026-001"></div>
     </div>
- 
+
     <div class="card">
-      <span class="h">Émetteur</span>
-      <div class="fld"><label class="fl">SIRET (vide = en cours de formation)</label><input id="siretOrtzi" placeholder="en cours d'immatriculation"></div>
-      <div class="fld"><label class="fl">Email / contact</label><input id="mailOrtzi" placeholder="contact@ortzi.fr"></div>
+      <span class="h">Émetteur — Ortzia</span>
+      <div class="grid2">
+        <div class="fld"><label class="fl">SIRET (vide = en cours)</label><input id="siret" placeholder="en cours d'immatriculation"></div>
+        <div class="fld"><label class="fl">TVA intracom. (vide = en cours)</label><input id="tvaEm" placeholder="en cours d'attribution"></div>
+      </div>
+      <div class="fld"><label class="fl">Adresse du siège</label><input id="adrSiege"></div>
+      <div class="grid3">
+        <div class="fld"><label class="fl">Email</label><input id="mailEm"></div>
+        <div class="fld"><label class="fl">Téléphone</label><input id="telEm"></div>
+        <div class="fld"><label class="fl">Site web</label><input id="webEm"></div>
+      </div>
     </div>
- 
+
     <div class="card">
       <span class="h">Client</span>
-      <div class="fld"><label class="fl">Nom / raison sociale</label><input id="cNom"></div>
+      <div class="fld"><label class="fl">Raison sociale</label><input id="cNom"></div>
       <div class="grid2">
         <div class="fld"><label class="fl">Adresse</label><input id="cAdr"></div>
         <div class="fld"><label class="fl">CP / Ville</label><input id="cCp"></div>
       </div>
       <div class="grid2">
+        <div class="fld"><label class="fl">SIREN</label><input id="cSiren"></div>
+        <div class="fld"><label class="fl">TVA intracom.</label><input id="cTva"></div>
+      </div>
+      <div class="grid3">
+        <div class="fld"><label class="fl">Contact (nom)</label><input id="cContact"></div>
+        <div class="fld"><label class="fl">Email</label><input id="cMail"></div>
         <div class="fld"><label class="fl">Téléphone</label><input id="cTel"></div>
-        <div class="fld"><label class="fl">SIRET</label><input id="cSiret"></div>
       </div>
     </div>
- 
+
+    <div class="card">
+      <span class="h">Objet</span>
+      <div class="fld"><input id="objet"></div>
+    </div>
+
     <div class="card">
       <span class="h">Formule</span>
       <div class="row" id="formuleChips"></div>
-      <div class="grid2">
-        <div class="fld"><label class="fl">Prix création HT (€)</label><input id="prixCrea" type="number"></div>
-        <div class="fld"><label class="fl">Abonnement HT (€/mois)</label><input id="mensuel" type="number"></div>
-      </div>
+      <div class="fld"><label class="fl">Prix création HT (€)</label><input id="prixCrea" type="number"></div>
     </div>
- 
+
     <div class="card">
-      <span class="h">Options & lignes</span>
+      <span class="h">Prestations & options</span>
       <div class="row" id="optChips"></div>
+      <div class="colsLigne" id="colsLigne"><span>Désignation</span><span style="width:54px">Qté</span><span style="width:86px">PU HT €</span><span style="width:30px"></span></div>
       <div id="lignes"></div>
     </div>
- 
+
+    <div class="card">
+      <span class="h">Abonnement</span>
+      <label class="toggle"><input type="checkbox" id="avecAbo" checked> Inclure l'abonnement (engagement 12 mois)</label>
+      <div class="fld"><label class="fl">Abonnement HT (€ / mois)</label><input id="mensuel" type="number"></div>
+    </div>
+
     <div class="card">
       <span class="h">Conditions</span>
-      <div class="grid2">
+      <div class="grid3">
         <div class="fld"><label class="fl">Acompte (%)</label><input id="acompte" type="number" value="30"></div>
-        <div class="fld"><label class="fl">Délai (semaines)</label><input id="delai" type="number" value="4"></div>
+        <div class="fld"><label class="fl">Délai (sem.)</label><input id="delai" type="number" value="4"></div>
+        <div class="fld"><label class="fl">Rachat HT (€)</label><input id="rachat" type="number" placeholder="ex. 400"></div>
       </div>
-      <div class="fld"><label class="fl">Prix de rachat du site HT (€) — art. 10</label><input id="rachat" type="number" placeholder="ex. 400"></div>
     </div>
- 
+
     <div class="card">
       <span class="h">Conditions générales</span>
+      <label class="toggle" id="cgvToggle"><input type="checkbox" id="avecCGV" checked> Joindre les CGV</label>
       <button class="btnLight" id="ouvrirCGV">Modifier les CGV…</button>
       <p class="cgvEtat" id="cgvEtat"></p>
     </div>
 
-    <button class="btn btnDark" onclick="window.print()">Imprimer / Exporter en PDF</button>
-    <p class="hint">Dans la fenêtre d'impression, choisissez « Enregistrer en PDF ».</p>
-    <button class="btnLight" id="exportPDF" style="margin-top:10px">Exporter en PDF (A4)</button>
-    <p class="hint" style="margin-top:7px" id="pdfNote">Téléchargement direct, sans passer par l'impression.</p>
-    <button class="miniBtn" id="nouveauDoc" style="width:100%; margin-top:12px">Nouveau document — vider les champs</button>
-    <p class="hint" style="margin-top:7px">Vos saisies sont conservées sur cet ordinateur.</p>
+    <button class="btn btnMain" id="exportPDF">Exporter en PDF (A4)</button>
+    <p class="hint" id="pdfNote">Téléchargement direct, identique à l'aperçu.</p>
+    <button class="btnLight" onclick="window.print()" style="margin-top:4px">Imprimer…</button>
+    <button class="miniBtn" id="nouveauDoc" style="width:100%; margin-top:6px">Nouveau document — vider les champs</button>
+    <p class="hint">Vos saisies sont conservées sur cet ordinateur.</p>
   </div>
- 
-  <div class="previewWrap">
-    <div class="doc">
-      <div class="docHeader">
-        <div class="docBrandRow">
-          <img class="docMark" id="logoMark" alt="" style="display:none">
-          <img class="docWordmark" id="logoWord" alt="Ortzi — Agence web" style="display:none">
-          <div class="docBrand" id="logoText">ortzi<span class="dot">&bull;</span></div>
-        </div>
-        <div>
-          <div class="docTitle" id="pTitle">DEVIS</div>
-          <div class="docSub">Création de site internet</div>
-          <div class="docMeta"><span id="pNumero"></span> — <span id="pDate"></span></div>
-          <div class="docMeta" id="pRef"></div>
-        </div>
-      </div>
- 
-      <div class="parties">
-        <div class="partie grey">
-          <div class="pLabel">ÉMETTEUR</div>
-          <div class="pStrong" id="pOrtzi">ORTZI — SAS en cours de formation</div>
-          <div class="pLine">Pays Basque (Bayonne-Anglet-Biarritz)</div>
-          <div class="pLine" id="pMailOrtzi"></div>
-          <div class="pLine" id="pSiretOrtzi">SIRET : en cours d'immatriculation</div>
-        </div>
-        <div class="partie">
-          <div class="pLabel">CLIENT</div>
-          <div class="pStrong" id="pNom">—</div>
-          <div class="pLine" id="pAdr"></div>
-          <div class="pLine" id="pTel"></div>
-          <div class="pLine" id="pSiret"></div>
-        </div>
-      </div>
- 
-      <table>
-        <thead><tr><th class="left">Désignation</th><th>Total HT</th></tr></thead>
-        <tbody id="pTable"></tbody>
-      </table>
- 
-      <div class="bottom">
-        <div class="leftCol">
-          <div class="pLabel" id="pRecLabel">PUIS ABONNEMENT</div>
-          <div class="recBig" id="pRec"></div>
-          <div class="pLine" id="pRecNote">Hébergement, maintenance et mises à jour inclus.</div>
-          <div class="pLabel" style="margin-top:14px">CONDITIONS</div>
-          <ul class="condList" id="pCond"></ul>
-        </div>
-        <div class="totaux" id="pTot"></div>
-      </div>
- 
-      <div class="legal" id="pLegal"></div>
-      <div id="pSignZone"></div>
-      <div class="docFoot" id="pFoot"></div>
-    </div>
-  </div>
- 
-  <!-- ===== PAGE CGV (verso) ===== -->
-  <div class="previewWrap cgvWrap" id="cgvWrap">
-    <div class="doc cgvPage">
-      <div class="cgvHead">
-        <span>CONDITIONS GÉNÉRALES DE VENTE</span>
-        <span class="cgvHeadSub">ORTZI — Prestations réservées aux professionnels</span>
-      </div>
-      <div class="cgvCols" id="cgvBody"></div>
-      <div class="cgvFoot">ORTZI — Pays Basque (Bayonne-Anglet-Biarritz) — CGV applicables aux professionnels — Le Client reconnaît en avoir pris connaissance avant signature.</div>
-    </div>
+
+  <div class="resizer no-print" id="resizer" title="Glisser pour agrandir — double-clic pour revenir à la largeur d'origine"></div>
+
+  <div class="apercu" id="apercu">
+    <div class="scaler" id="scaler"><div class="pages" id="pages"></div></div>
   </div>
 </div>
 
-<!-- ===== EDITEUR DE CGV ===== -->
+<!-- ===== ÉDITEUR DE CGV ===== -->
 <div class="drawer no-print" id="cgvDrawer">
   <div class="drawerPanel">
     <div class="drawerHead">
       <span class="drawerTitle">Conditions générales de vente</span>
       <button class="drawerClose" id="fermerCGV" title="Fermer">&times;</button>
     </div>
-    <p class="drawerNote">Les modifications s'appliquent au document immédiatement et sont conservées sur cet ordinateur. « Renuméroter » corrige les titres, mais pas les renvois dans le corps du texte (« … défini à l'article 5 ») : à relire.</p>
+    <p class="drawerNote">Les modifications faites ici sont conservées sur cet ordinateur uniquement. Pour changer le modèle pour de bon, modifiez le fichier <b>cgv.js</b>. « Renuméroter » corrige les titres, pas les renvois dans le texte (« … défini à l'article 5 ») : à relire.</p>
     <div class="drawerBody" id="cgvList"></div>
     <div class="drawerFoot">
       <button class="miniBtn" id="ajouterArt">+ Ajouter un article</button>
@@ -435,141 +395,150 @@ td.grey { background:var(--peri-soft); }
   </div>
 </div>
 
+<script src="cgv.js"></script>
 <script>
+/* ---------- Identité de l'émetteur (textes fixes du template) ---------- */
+var ENTREPRISE = {
+  nom: "Ortzia",
+  forme: "SAS",
+  capital: "2 000 €",
+  representant: "Thibaud Cresson, Président"
+};
+var LOGO_BLANC = "logo-ortzia-blanc.png";
+var TVA = 0.20;
+var REF_ART_RACHAT = "art. 10 des CGV";   /* article « Fin de contrat : rachat » de cgv.js */
+
 var FORMULES = {
   "vitrine-3d": { label:"Vitrine 3D", desc:"Site vitrine premium avec animations 3D interactives (WebGL)", prix:2500, mensuel:69 },
   "vitrine":    { label:"Vitrine", desc:"Site 1 à 5 pages, responsive, formulaire de contact", prix:490, mensuel:39 },
   "pro":        { label:"Pro", desc:"Site multi-pages, blog/actualités, SEO de base, sur-mesure", prix:890, mensuel:59 },
   "ecommerce":  { label:"E-commerce", desc:"Boutique en ligne, paiement, gestion produits & commandes", prix:1490, mensuel:89 }
 };
-/* prix:0 = tarif à saisir à la main sur la ligne une fois l'option ajoutée */
+/* Grille tarifaire des options (HT). Le détail est repris sous la ligne du
+   devis ; il reste modifiable ligne par ligne. Pour les tarifs « à partir
+   de », le prix pré-rempli est le plancher, à ajuster après cadrage. */
 var OPTIONS_DEF = [
-  {label:"Atelier de cadrage / découverte", prix:0},
-  {label:"Page supplémentaire", prix:0},
-  {label:"Rédaction de contenu", prix:250},
-  {label:"Article de blog optimisé SEO", prix:0},
-  {label:"Logo / identité visuelle", prix:0},
-  {label:"Charte graphique complète", prix:0},
-  {label:"Photos / shooting (demi-journée)", prix:300},
-  {label:"Banque d'images premium", prix:0},
-  {label:"Multilingue (par langue)", prix:0},
-  {label:"Prise de rendez-vous en ligne", prix:150},
-  {label:"Espace membre / connexion client", prix:0},
-  {label:"Blog / actualités", prix:0},
-  {label:"Formulaire avancé (devis, multi-étapes)", prix:0},
-  {label:"Google Business Profile + SEO local", prix:0},
-  {label:"Audit / SEO technique renforcé", prix:0},
-  {label:"Migration / reprise site existant", prix:0},
-  {label:"Formation prise en main (1 h)", prix:0},
-  {label:"Nom de domaine + email pro (config)", prix:0}
+  {label:"Atelier de cadrage / découverte", prix:290, detail:"Forfait demi-journée, déductible si le devis est signé"},
+  {label:"Page supplémentaire", prix:150, detail:"Par page (intégration + responsive)"},
+  {label:"Rédaction de contenu", prix:90, detail:"Par page, environ 400 à 500 mots"},
+  {label:"Article de blog optimisé SEO", prix:120, detail:"Par article, 800 à 1 200 mots avec recherche de mots-clés"},
+  {label:"Logo / identité visuelle", prix:490, detail:"3 pistes, 2 allers-retours, fichiers sources"},
+  {label:"Charte graphique complète", prix:790, detail:"Couleurs, typos, déclinaisons, guide PDF (pack logo + charte à 1 090 €)"},
+  {label:"Photos / shooting (demi-journée)", prix:450, detail:"20 à 30 photos retouchées, déplacement inclus dans un rayon de 30 km"},
+  {label:"Banque d'images premium", prix:90, detail:"Forfait jusqu'à 10 visuels sous licence"},
+  {label:"Multilingue", prix:350, detail:"Par langue, intégration seule, traduction fournie par le client"},
+  {label:"Prise de rendez-vous en ligne", prix:290, detail:"Intégration d'un outil existant (sur-mesure à partir de 890 €)"},
+  {label:"Espace membre / connexion client", prix:1200, aPartirDe:true, detail:"Selon les fonctionnalités, à chiffrer après cadrage"},
+  {label:"Blog / actualités", prix:390, detail:"Module + gabarits + back-office de publication"},
+  {label:"Formulaire avancé (devis, multi-étapes)", prix:350, detail:"Logique conditionnelle, notifications email"},
+  {label:"Google Business Profile + SEO local", prix:290, detail:"Création/optimisation de la fiche, citations locales"},
+  {label:"Audit / SEO technique renforcé", prix:490, detail:"Audit, corrections, rapport"},
+  {label:"Migration / reprise de site existant", prix:390, aPartirDe:true, detail:"Reprise des contenus + redirections 301"},
+  {label:"Formation prise en main (1 h)", prix:90, detail:"En visio ou sur place"},
+  {label:"Nom de domaine + email pro (config)", prix:120, detail:"Configuration seule ; domaine et licences refacturés à l'année"}
 ];
 var DOCS = {
-  devis:     { label:"Devis",           titre:"DEVIS",             prefix:"DEV" },
-  bon:       { label:"Bon de commande", titre:"BON DE COMMANDE",   prefix:"BC"  },
-  factAc:    { label:"Facture acompte", titre:"FACTURE D'ACOMPTE", prefix:"FA"  },
-  factSolde: { label:"Facture solde",   titre:"FACTURE DE SOLDE",  prefix:"FS"  }
+  devis:     { label:"Devis",             titre:"Devis",             prefix:"DEV" },
+  bon:       { label:"Bon de commande",   titre:"Bon de commande",   prefix:"BC"  },
+  factAc:    { label:"Facture d'acompte", titre:"Facture d'acompte", prefix:"FA"  },
+  factSolde: { label:"Facture de solde",  titre:"Facture de solde",  prefix:"FS"  }
 };
- 
-var CGV_DEFAUT = [
-["Article 1 — Objet et champ d'application","Les présentes conditions générales de vente (CGV) régissent les prestations de création de site internet et les services associés fournis par ORTZI (« le Prestataire ») à ses clients professionnels (« le Client »). Elles s'appliquent à l'exclusion de toute autre condition. Le Client déclare agir dans le cadre de son activité professionnelle ; les dispositions du Code de la consommation ne s'appliquent pas au présent contrat. La signature du bon de commande emporte acceptation sans réserve des présentes CGV."],
-["Article 2 — Société en cours de formation","À la date de signature des présentes, la société ORTZI est en cours de constitution. Le contrat est conclu au nom et pour le compte de la société en formation par son fondateur, lequel s'engage personnellement à son exécution jusqu'à l'immatriculation (art. 1843 du Code civil). L'immatriculation au registre du commerce et des sociétés emporte reprise de plein droit du présent contrat et des engagements souscrits, réputés avoir été contractés par la société dès l'origine (art. L.210-6 du Code de commerce). Le Client en est informé et l'accepte expressément. Aucune facture n'est émise avant l'immatriculation ; les prestations réalisées avant cette date sont facturées par la société après reprise des actes. Le présent article devient sans objet à compter de l'immatriculation."],
-["Article 3 — Nature de la prestation","La prestation associe la création d'un site internet et sa mise à disposition en ligne assortie de services d'hébergement, de nom de domaine et de maintenance, pour une durée d'engagement déterminée. Le site est fourni au Client sous forme d'un droit d'usage ; sa propriété demeure au Prestataire dans les conditions de l'article 9. Le prix de création est exigible à la livraison ; les services sont facturés selon la périodicité indiquée au bon de commande."],
-["Article 4 — Commande et prise d'effet","La commande est ferme et définitive dès la signature du bon de commande par le Client, aucun versement n'étant requis à ce stade. Le Prestataire se réserve le droit de refuser une commande pour motif légitime. Toute modification du périmètre après signature fait l'objet d'un devis complémentaire."],
-["Article 5 — Prix et paiement","Les prix sont exprimés en euros hors taxes ; la TVA au taux en vigueur s'ajoute. Sauf stipulation contraire au bon de commande, aucun acompte n'est demandé à la commande : le prix de création est intégralement exigible à la livraison et payable à trente (30) jours date de facture. Les services sont facturés selon la périodicité convenue au bon de commande pour la durée d'engagement."],
-["Article 6 — Annulation avant livraison","L'absence d'acompte ne retire rien au caractère ferme de la commande. En cas d'annulation ou de désistement du Client avant la livraison, quelle qu'en soit la cause, sont exigibles : (i) les travaux déjà réalisés (cadrage, maquettage, développements engagés), décomptés au temps passé sur la base du tarif horaire en vigueur, et (ii) une indemnité forfaitaire de rupture égale à trente pour cent (30 %) du prix de création convenu, au titre de la réservation du créneau de production. Ces sommes sont exigibles à réception de facture."],
-["Article 7 — Garantie « satisfait ou remboursé » 30 jours","Le Client bénéficie d'une garantie de satisfaction de trente (30) jours à compter de la mise en ligne du site. S'il n'est pas satisfait et le notifie par écrit dans ce délai, le Prestataire lui rembourse le prix de création effectivement versé, déduction faite d'une retenue forfaitaire de trente pour cent (30 %) de ce prix correspondant aux travaux de cadrage, de maquettage et de production déjà réalisés. Le site est alors mis hors ligne et l'ensemble des droits demeurent au Prestataire. Cette garantie ne s'applique qu'à la première mise en ligne et ne couvre pas les services déjà consommés."],
-["Article 8 — Délais, obligations du Client et recette","Les délais indiqués sont indicatifs et courent à compter de la signature du bon de commande et de la réception des éléments nécessaires (textes, images, accès). Le Client garantit détenir les droits sur les éléments transmis et demeure seul responsable de leur conformité aux lois. Il valide chaque étape ; à défaut de retour sous quinze (15) jours, les livrables sont réputés acceptés. La mise en ligne vaut livraison ; le Client dispose de sept (7) jours pour signaler par écrit toute non-conformité, après quoi la prestation est réputée acceptée."],
-["Article 9 — Propriété du site et licence d'usage","Le Prestataire demeure titulaire de l'ensemble des droits de propriété sur le site, son design, son code source et ses développements pendant toute la durée du contrat. Le Client bénéficie d'un droit d'usage personnel et non exclusif du site pour son activité, concédé pour la durée du contrat. Cette licence ne confère aucun droit de reproduction, de cession, de revente ou de modification du code sans accord écrit du Prestataire. Les contenus fournis par le Client (textes, images, logos) demeurent sa propriété et lui sont restitués sur simple demande."],
-["Article 10 — Durée d'engagement et reconduction","Le contrat est conclu pour une durée d'engagement initiale de douze (12) mois à compter de la mise en ligne, reconduite ensuite tacitement par périodes de douze (12) mois. Le Client peut y mettre fin à l'échéance en respectant un préavis d'un (1) mois notifié par écrit. En cas de résiliation anticipée du fait du Client avant le terme de la période d'engagement, les mensualités restant à courir jusqu'à l'échéance demeurent exigibles."],
-["Article 11 — Fin de contrat : rachat ou interruption","À l'issue de l'engagement, si le Client ne souhaite pas renouveler, il dispose de deux options : (i) demander le rachat du site afin d'en obtenir la propriété et de le migrer vers un autre hébergeur, moyennant le versement du prix de rachat indiqué au bon de commande ou, à défaut, au tarif de rachat en vigueur ; (ii) ne pas racheter le site, auquel cas celui-ci est mis hors ligne et le Prestataire conserve l'ensemble de ses développements. Les contenus propres du Client lui sont restitués dans tous les cas."],
-["Article 12 — Retard de paiement","Toute somme non réglée à échéance porte, de plein droit et sans mise en demeure, intérêts de retard au taux d'intérêt légal majoré, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de quarante (40) euros par facture (art. L.441-10 et D.441-5 du Code de commerce). Le Prestataire peut suspendre toute prestation en cours, y compris la mise en ligne du site, jusqu'à complet règlement."],
-["Article 13 — Responsabilité","Le Prestataire est tenu à une obligation de moyens. Sa responsabilité ne peut être engagée qu'en cas de faute prouvée et se limite aux dommages directs et prévisibles, dans la limite des sommes effectivement versées au titre de la prestation concernée. Sont exclus les dommages indirects (perte d'exploitation, de chiffre d'affaires, de données ou de clientèle)."],
-["Article 14 — Disponibilité du service","Le Prestataire assure une obligation de moyens quant à la disponibilité de l'hébergement et n'est pas responsable des interruptions imputables à des tiers, à l'infrastructure du Client ou à un cas de force majeure. Le non-paiement d'une échéance autorise, après information du Client, la suspension du service et la mise hors ligne du site."],
-["Article 15 — Références commerciales","Sauf refus écrit du Client, le Prestataire est autorisé à mentionner le nom et le logo du Client, ainsi qu'une capture du site réalisé, à titre de référence sur ses supports de communication et son portfolio."],
-["Article 16 — Sous-traitance","Le Prestataire peut confier tout ou partie de l'exécution des prestations à des sous-traitants ou prestataires tiers de son choix, sans que l'accord préalable du Client soit requis. Le Prestataire demeure, dans ce cas, seul responsable de la bonne exécution des prestations à l'égard du Client."],
-["Article 17 — Révision des prix","Les prix des services récurrents peuvent être révisés annuellement, à la date anniversaire du contrat, par application de la variation de l'indice Syntec (ou de tout indice qui lui serait substitué). Le Prestataire informe le Client de la révision au moins un (1) mois avant son application. Le Client qui n'accepterait pas la révision peut résilier dans les conditions de l'article 10."],
-["Article 18 — Cession du contrat","Le Prestataire peut librement céder ou transférer le présent contrat, ainsi que les droits et obligations qui en découlent, à tout tiers de son choix, notamment dans le cadre d'une cession de son activité ou d'une réorganisation. Le Client en est informé et accepte par avance ce transfert, à condition qu'il n'en résulte aucune diminution de ses droits."],
-["Article 19 — Données personnelles","Chaque partie respecte la réglementation applicable (RGPD). Le Prestataire agit le cas échéant en qualité de sous-traitant pour les traitements réalisés pour le compte du Client, lequel demeure responsable de traitement des données collectées via son site."],
-["Article 20 — Force majeure","Aucune partie ne peut être tenue responsable d'un manquement résultant d'un cas de force majeure au sens de l'article 1218 du Code civil et de la jurisprudence française."],
-["Article 21 — Droit applicable et juridiction","Les présentes CGV sont soumises au droit français. À défaut de résolution amiable, tout litige relève de la compétence exclusive du Tribunal de commerce de Bayonne, nonobstant pluralité de défendeurs ou appel en garantie."]
-];
 
-/* Les CGV sont editables : on travaille sur une copie, conservee dans le
-   navigateur. Si le stockage est indisponible (navigation privee, site data
-   bloque), on retombe silencieusement sur le modele d'origine. */
-var CLE_CGV  = "ortzi.cgv.v2";
-var CLE_FORM = "ortzi.form.v1";
+/* ---------- Sauvegarde locale ---------- */
+var CLE_CGV  = "ortzia.cgv.v1";
+var CLE_FORM = "ortzia.form.v1";
+/* Saisies de la version précédente du générateur : reprises une seule fois. */
+var CLE_FORM_PRECEDENTE = "ortzi.form.v1";
+var RENOMMES = { siretOrtzi:"siret", mailOrtzi:"mailEm", cSiret:"cSiren" };
 
-var CHAMPS = ["numero","date","refDevis","echeance","siretOrtzi","mailOrtzi",
-              "cNom","cAdr","cCp","cTel","cSiret","prixCrea","mensuel",
-              "acompte","delai","rachat"];
+var CHAMPS = ["numero","date","validite","refDevis","echeance",
+              "siret","tvaEm","adrSiege","mailEm","telEm","webEm",
+              "cNom","cAdr","cCp","cSiren","cTva","cContact","cMail","cTel",
+              "objet","prixCrea","mensuel","acompte","delai","rachat"];
 
-/* Les saisies sont figees sur cet ordinateur : on enregistre a chaque rendu,
-   et on restitue au chargement. La date est restituee telle quelle, donc un
-   document rouvert la semaine suivante garde son ancienne date : le bouton
-   « Nouveau document » remet tout a zero. */
+var formule = "pro";
+var lignes = [];            /* {label, detail, qte, pu} — hors ligne de formule */
+var docType = "devis";
+
+function $(id){ return document.getElementById(id); }
+function nb(n){ return (Number(n)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function euro(n){ return nb(n) + " €"; }
+function qteTxt(n){ return (Number(n)||0).toLocaleString("fr-FR",{maximumFractionDigits:2}); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function val(id){ return $(id).value.trim(); }
+
+function normLigne(l){
+  l = l || {};
+  return {
+    label:  String(l.label || ""),
+    detail: String(l.detail || ""),
+    qte:    (l.qte === undefined || l.qte === "") ? 1 : l.qte,
+    pu:     (l.pu !== undefined) ? l.pu : (l.prix || 0)      /* ancien format : prix */
+  };
+}
+
 function sauverForm(){
   try {
-    var d = { champs:{}, formule:formule, docType:docType, lignes:lignes };
+    var d = { champs:{}, formule:formule, docType:docType, lignes:lignes,
+              avecAbo:$("avecAbo").checked, avecCGV:$("avecCGV").checked };
     CHAMPS.forEach(function(id){ d.champs[id] = $(id).value; });
     localStorage.setItem(CLE_FORM, JSON.stringify(d));
   } catch(e){}
 }
 function chargerForm(){
   try {
-    var brut = localStorage.getItem(CLE_FORM);
+    var brut = localStorage.getItem(CLE_FORM) || localStorage.getItem(CLE_FORM_PRECEDENTE);
     if (!brut) return;
     var d = JSON.parse(brut) || {};
-    if (d.champs) {
-      CHAMPS.forEach(function(id){
-        if (typeof d.champs[id] === "string") $(id).value = d.champs[id];
-      });
-    }
+    var ch = d.champs || {};
+    Object.keys(RENOMMES).forEach(function(ancien){
+      if (typeof ch[ancien] === "string" && ch[RENOMMES[ancien]] === undefined) ch[RENOMMES[ancien]] = ch[ancien];
+    });
+    CHAMPS.forEach(function(id){ if (typeof ch[id] === "string") $(id).value = ch[id]; });
     if (d.formule && FORMULES[d.formule]) formule = d.formule;
     if (d.docType && DOCS[d.docType])     docType = d.docType;
-    if (Array.isArray(d.lignes)) {
-      lignes = d.lignes.map(function(l){
-        return { label: String((l && l.label) || ""), prix: (l && l.prix) || 0 };
-      });
-    }
-  } catch(e){}   /* stockage illisible : on repart des valeurs par defaut */
+    if (Array.isArray(d.lignes)) lignes = d.lignes.map(normLigne);
+    if (typeof d.avecAbo === "boolean") $("avecAbo").checked = d.avecAbo;
+    if (typeof d.avecCGV === "boolean") $("avecCGV").checked = d.avecCGV;
+  } catch(e){}   /* stockage illisible : valeurs par défaut */
 }
 
-function copieModele(){
-  return CGV_DEFAUT.map(function(a){ return [a[0], a[1]]; });
-}
+/* ---------- CGV : modèle dans cgv.js, copie éditable en local ---------- */
+var MODELE_CGV = (window.CGV_ORTZIA && window.CGV_ORTZIA.articles) || [];
+function copieModele(){ return MODELE_CGV.map(function(a){ return [a[0], a[1]]; }); }
 function chargerCGV(){
   try {
-    var brut = localStorage.getItem(CLE_CGV);
-    if (brut) {
-      var d = JSON.parse(brut);
-      if (Array.isArray(d) && d.length) {
-        return d.map(function(a){ return [String(a[0]||""), String(a[1]||"")]; });
-      }
-    }
+    var d = JSON.parse(localStorage.getItem(CLE_CGV) || "null");
+    if (Array.isArray(d) && d.length) return d.map(function(a){ return [String(a[0]||""), String(a[1]||"")]; });
   } catch(e){}
   return copieModele();
 }
+function personnalisees(){ try { return !!localStorage.getItem(CLE_CGV); } catch(e){ return false; } }
 function sauverCGV(){
   try { localStorage.setItem(CLE_CGV, JSON.stringify(CGV)); } catch(e){}
   majEtatCGV();
 }
-function personnalisees(){
-  try { return !!localStorage.getItem(CLE_CGV); } catch(e){ return false; }
-}
-
 var CGV = chargerCGV();
 
-var formule = "pro";
-var lignes = [];
-var docType = "devis";
- 
-function $(id){ return document.getElementById(id); }
-function euro(n){ return (Number(n)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €"; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
- 
-$("date").value = new Date().toLocaleDateString("fr-FR");
- 
+/* ---------- Dates ---------- */
+function lireDate(s){
+  var m = /^\s*(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\s*$/.exec(s || "");
+  if (!m) return null;
+  var a = Number(m[3]); if (a < 100) a += 2000;
+  var d = new Date(a, Number(m[2]) - 1, Number(m[1]));
+  return isNaN(d) ? null : d;
+}
+function fmtDate(d){ return d.toLocaleDateString("fr-FR"); }
+function validiteAuto(){
+  var d = lireDate($("date").value);
+  if (!d) return "";
+  d.setDate(d.getDate() + 30);
+  return fmtDate(d);
+}
+
+$("date").value = fmtDate(new Date());
+
+/* ---------- Éditeur : onglets, formules, lignes ---------- */
 function renderDocTabs(){
   var box = $("docTabs"); box.innerHTML = "";
   Object.keys(DOCS).forEach(function(k){
@@ -585,9 +554,10 @@ function renderDocTabs(){
     };
     box.appendChild(b);
   });
-  $("factWarn").style.display = (docType==="factAc"||docType==="factSolde") ? "block" : "none";
+  $("factWarn").style.display = estFacture() ? "block" : "none";
 }
- 
+function estFacture(){ return docType === "factAc" || docType === "factSolde"; }
+
 function renderFormuleChips(){
   var box = $("formuleChips"); box.innerHTML = "";
   Object.keys(FORMULES).forEach(function(k){
@@ -604,193 +574,421 @@ function renderFormuleChips(){
     box.appendChild(b);
   });
 }
- 
+
 OPTIONS_DEF.forEach(function(o){
   var b = document.createElement("button");
   b.className = "addChip"; b.textContent = "+ " + o.label;
-  b.onclick = function(){ lignes.push({label:o.label, prix:o.prix}); renderLignes(); render(); };
+  b.title = (o.aPartirDe ? "À partir de " : "") + euro(o.prix) + " HT — " + o.detail;
+  b.onclick = function(){ lignes.push(normLigne({label:o.label, pu:o.prix, detail:o.detail})); renderLignes(); render(); };
   $("optChips").appendChild(b);
 });
 (function(){
   var b = document.createElement("button");
   b.className = "addChip custom"; b.textContent = "+ Ligne libre";
-  b.onclick = function(){ lignes.push({label:"", prix:0}); renderLignes(); render(); };
+  b.onclick = function(){ lignes.push(normLigne({})); renderLignes(); render(); };
   $("optChips").appendChild(b);
 })();
- 
+
 function renderLignes(){
   var c = $("lignes"); c.innerHTML = "";
+  $("colsLigne").style.display = lignes.length ? "flex" : "none";
   lignes.forEach(function(l, i){
     var d = document.createElement("div"); d.className = "ligne";
-    var a = document.createElement("input");
-    a.value = l.label; a.placeholder = "Désignation"; a.style.flex = "1";
-    a.oninput = function(e){ lignes[i].label = e.target.value; render(); };
-    var p = document.createElement("input");
-    p.type = "number"; p.value = l.prix; p.style.width = "90px";
-    p.oninput = function(e){ lignes[i].prix = e.target.value; render(); };
+    var haut = document.createElement("div"); haut.className = "ligneHaut";
+    function champ(cls, type, cle, ph){
+      var e = document.createElement("input");
+      e.className = cls; if (type) e.type = type;
+      e.value = l[cle]; e.placeholder = ph || "";
+      e.oninput = function(){ lignes[i][cle] = e.value; render(); };
+      return e;
+    }
     var x = document.createElement("button");
-    x.className = "del"; x.textContent = "×";
+    x.className = "del"; x.textContent = "×"; x.title = "Supprimer la ligne";
     x.onclick = function(){ lignes.splice(i,1); renderLignes(); render(); };
-    d.appendChild(a); d.appendChild(p); d.appendChild(x);
+    haut.appendChild(champ("lab", null, "label", "Désignation"));
+    haut.appendChild(champ("qte", "number", "qte"));
+    haut.appendChild(champ("pu", "number", "pu"));
+    haut.appendChild(x);
+    d.appendChild(haut);
+    d.appendChild(champ("det", null, "detail", "Détail (facultatif)"));
     c.appendChild(d);
   });
 }
- 
+
+/* =====================================================================
+   MODÈLE DU DOCUMENT
+   render() calcule tout et prépare des blocs HTML ; paginer() les
+   répartit ensuite sur des pages A4 de taille fixe.
+   ===================================================================== */
+var modele = null;
+
 function render(){
   var f = FORMULES[formule];
   var prixCrea = Number($("prixCrea").value)||0;
   var mens     = Number($("mensuel").value)||0;
   var acPct    = Number($("acompte").value)||0;
   var delai    = Number($("delai").value)||0;
-  var rachat   = Number($("rachat").value)||0;
-  var isFacture = (docType==="factAc" || docType==="factSolde");
- 
-  $("pTitle").textContent  = DOCS[docType].titre;
-  $("pNumero").textContent = $("numero").value;
-  $("pDate").textContent   = $("date").value;
-  $("pRef").textContent    = $("refDevis").value ? "Réf. " + $("refDevis").value : "";
- 
-  var siret = $("siretOrtzi").value.trim();
-  $("pOrtzi").textContent      = siret ? "ORTZI — SAS" : "ORTZI — SAS en cours de formation";
-  $("pSiretOrtzi").textContent = siret ? "SIRET : " + siret : "SIRET : en cours d'immatriculation";
-  $("pMailOrtzi").textContent  = $("mailOrtzi").value;
- 
-  $("pNom").textContent   = $("cNom").value || "—";
-  $("pAdr").textContent   = [$("cAdr").value, $("cCp").value].filter(Boolean).join(", ");
-  $("pTel").textContent   = $("cTel").value;
-  $("pSiret").textContent = $("cSiret").value ? "SIRET : " + $("cSiret").value : "";
- 
-  var totOpt = lignes.reduce(function(s,x){ return s + (Number(x.prix)||0); }, 0);
-  var ht = prixCrea + totOpt, tva = ht*0.2, ttc = ht + tva;
-  var acHT = ht*acPct/100, acTVA = acHT*0.2, acTTC = acHT + acTVA;
-  var soldeHT = ht - acHT, soldeTVA = soldeHT*0.2, soldeTTC = soldeHT + soldeTVA;
- 
-  var rows = "";
+  var rachat   = $("rachat").value === "" ? null : Number($("rachat").value)||0;
+  var avecAbo  = $("avecAbo").checked;
+  var facture  = estFacture();
+  var avecCGV  = $("avecCGV").checked && !facture;      /* une facture n'emporte pas les CGV */
+  var ref      = val("refDevis");
+  var siret    = val("siret");
+
+  $("validite").placeholder = validiteAuto() || "jj/mm/aaaa";
+  $("objet").placeholder = "Création du site internet de " + (val("cNom") || "…");
+  $("avecCGV").disabled = facture;
+  $("cgvToggle").classList.toggle("off", facture);
+  $("cgvToggle").title = facture ? "Une facture ne joint pas les CGV." : "";
+
+  /* --- Lignes et montants --- */
+  var presta = [{ label:"Création du site — formule " + f.label, detail:f.desc, qte:1, pu:prixCrea }]
+               .concat(lignes);
+  var ht = presta.reduce(function(s,l){ return s + (Number(l.qte)||0)*(Number(l.pu)||0); }, 0);
+  var tva = ht*TVA, ttc = ht + tva;
+  var acHT = ht*acPct/100, acTTC = acHT*(1+TVA);
+  var soldeHT = ht - acHT, soldeTTC = soldeHT*(1+TVA);
+
+  function ligneHTML(l, cls){
+    var q = Number(l.qte)||0, pu = Number(l.pu)||0;
+    return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="g"><div class="dTitre">' + (esc(l.label) || "—") + '</div>'
+         + (l.detail ? '<div class="dDetail">' + esc(l.detail) + '</div>' : '')
+         + '</td><td class="c">' + qteTxt(q) + '</td><td>' + nb(pu) + '</td><td class="c">' + Math.round(TVA*100) + ' %</td><td>' + nb(q*pu) + '</td></tr>';
+  }
+
+  var rangs, totaux;
   if (docType === "factAc") {
-    rows = '<tr><td><div class="tdStrong">Acompte de ' + acPct + '% sur création — Formule ' + esc(f.label) + '</div>'
-         + '<div class="tdDesc">Acompte à la commande, sur un total de ' + euro(ht) + ' HT</div></td>'
-         + '<td class="right">' + euro(acHT) + '</td></tr>';
+    rangs = [ligneHTML({ label:"Acompte de " + acPct + " % — création du site, formule " + f.label,
+                         detail:"Sur un total création de " + euro(ht) + " HT" + (ref ? " — devis " + ref : ""),
+                         qte:1, pu:acHT })];
+    totaux = [["Total création HT", euro(ht), "doux"], ["Acompte " + acPct + " % HT", euro(acHT)],
+              ["TVA 20 %", euro(acHT*TVA)], ["Net à payer TTC", euro(acTTC), "ttc"]];
   } else if (docType === "factSolde") {
-    rows = '<tr><td><div class="tdStrong">Formule ' + esc(f.label) + ' — création du site</div><div class="tdDesc">' + esc(f.desc) + '</div></td><td class="right">' + euro(prixCrea) + '</td></tr>';
-    lignes.forEach(function(l){
-      rows += '<tr><td><div class="tdStrong">' + (esc(l.label)||"—") + '</div></td><td class="right">' + euro(l.prix) + '</td></tr>';
-    });
-    rows += '<tr><td class="grey"><div class="tdStrong">Acompte déjà réglé (' + acPct + '%)</div>'
-          + '<div class="tdDesc">Facture d\'acompte' + ($("refDevis").value ? " — réf. " + esc($("refDevis").value) : "") + '</div></td>'
-          + '<td class="right grey">− ' + euro(acHT) + '</td></tr>';
+    rangs = presta.map(function(l){ return ligneHTML(l); });
+    rangs.push(ligneHTML({ label:"Acompte déjà facturé (" + acPct + " %)",
+                           detail:"Facture d'acompte" + (ref ? " — réf. " + ref : ""), qte:1, pu:-acHT }, "deduc"));
+    totaux = [["Total HT", euro(soldeHT)], ["TVA 20 %", euro(soldeHT*TVA)], ["Net à payer TTC", euro(soldeTTC), "ttc"]];
   } else {
-    rows = '<tr><td><div class="tdStrong">Formule ' + esc(f.label) + ' — création du site</div><div class="tdDesc">' + esc(f.desc) + '</div></td><td class="right">' + euro(prixCrea) + '</td></tr>';
-    lignes.forEach(function(l){
-      rows += '<tr><td><div class="tdStrong">' + (esc(l.label)||"—") + '</div></td><td class="right">' + euro(l.prix) + '</td></tr>';
-    });
-    rows += '<tr><td class="grey"><div class="tdStrong">Abonnement ' + esc(f.label) + ' (hébergement + maintenance)</div>'
-          + '<div class="tdDesc">Engagement 12 mois, puis reconductible — facturé mensuellement</div></td>'
-          + '<td class="right grey" style="color:#1E88C7;font-weight:700">' + euro(mens) + ' / mois</td></tr>';
+    rangs = presta.map(function(l){ return ligneHTML(l); });
+    totaux = [["Total HT", euro(ht)], ["TVA 20 %", euro(tva)], ["Total TTC", euro(ttc), "ttc"]];
   }
-  $("pTable").innerHTML = rows;
- 
-  if (isFacture) {
-    $("pRecLabel").textContent = "ABONNEMENT EN COURS";
-    $("pRec").textContent = euro(mens) + " / mois HT";
-    $("pRecNote").textContent = "Facturé séparément selon la périodicité convenue.";
+
+  /* --- Conditions --- */
+  var cond;
+  if (facture) {
+    cond = [["Échéance", val("echeance") || "à réception de facture"],
+            ["Règlement", "virement bancaire"],
+            ["Pénalités de retard", "taux BCE majoré de 10 points"],
+            ["Indemnité de recouvrement", "40 € (art. L.441-10 et D.441-5 C. com.)"],
+            ["Escompte", "aucun pour paiement anticipé"]];
   } else {
-    $("pRecLabel").textContent = "PUIS ABONNEMENT";
-    $("pRec").textContent = euro(mens) + " / mois HT";
-    $("pRecNote").textContent = "Hébergement, maintenance et mises à jour inclus.";
+    cond = [["Acompte à la commande", acPct + " % soit " + euro(acTTC) + " TTC"],
+            ["Solde de la création", "à la mise en ligne (" + euro(soldeTTC) + " TTC)"],
+            ["Délai de réalisation", delai + " semaines après acompte"]];
+    if (avecAbo) cond.push(["Prix de rachat du site",
+            (rachat === null ? "……… €" : euro(rachat)) + " HT " + (avecCGV ? "(" + REF_ART_RACHAT + ")" : "(en fin d'engagement)")]);
+    cond.push(["Règlement", "virement bancaire"]);
   }
- 
-  var cond = "";
-  if (docType === "devis") {
-    cond = '<li>Aucun acompte : prix de création exigible à la livraison, à 30 jours date de facture.</li>'
-         + '<li>Délai estimé : ' + delai + ' semaines à réception des éléments.</li>'
-         + '<li>Garantie satisfait ou remboursé 30 jours (retenue de 30 % au titre des travaux réalisés).</li>'
-         + '<li>Devis valable 30 jours. Prestations soumises aux CGV Ortzi.</li>';
+
+  /* --- Mentions selon la présence des CGV --- */
+  var signe = docType === "bon" ? "du bon de commande" : "du devis";
+  var garantie = facture ? "" :
+      (avecCGV
+        ? "Garantie satisfait ou remboursé 30 jours après la mise en ligne. La signature " + signe + " vaut acceptation des CGV jointes."
+        : "Garantie satisfait ou remboursé 30 jours après la mise en ligne (hors acompte). La signature " + signe + " vaut acceptation de la présente offre.");
+
+  /* --- Émetteur --- */
+  var enFormation = !siret;
+  var adr = val("adrSiege"), mail = val("mailEm"), tel = val("telEm"), web = val("webEm"), tvaEm = val("tvaEm");
+  var em = '<div class="bloc emet"><div class="lab">Émetteur</div>'
+    + '<div class="raison">' + ENTREPRISE.nom + '<small>' + ENTREPRISE.forme + (enFormation ? " en cours d'immatriculation" : "") + '</small></div>'
+    + '<div class="mini">Capital de ' + ENTREPRISE.capital + ' · représentée par ' + ENTREPRISE.representant
+    + (enFormation ? ", agissant pour le compte de la société en formation" : "") + '</div>'
+    + kv("Adresse", adr) + kv("SIRET", siret || "en cours d'immatriculation")
+    + kv("TVA", tvaEm || "en cours d'attribution") + kv("Contact", [mail, tel].filter(Boolean).join(" · "))
+    + '</div>';
+
+  var cl = '<div class="bloc client"><div class="lab">Client</div>'
+    + '<div class="raison">' + (esc(val("cNom")) || "—") + '</div>'
+    + kv("Adresse", [val("cAdr"), val("cCp")].filter(Boolean).join(", "))
+    + kv("SIREN", val("cSiren")) + kv("TVA", val("cTva"))
+    + kv("Contact", [val("cContact"), val("cTel")].filter(Boolean).join(" · "))
+    + kv("Email", val("cMail"))
+    + '</div>';
+
+  /* --- Pied de page légal --- */
+  var pied = ENTREPRISE.nom + " · " + ENTREPRISE.forme + (enFormation ? " en cours d'immatriculation" : "")
+           + " au capital de " + ENTREPRISE.capital + (adr ? " · " + esc(adr) : "") + "<br>"
+           + (enFormation ? "SIREN, RCS et TVA intracommunautaire : en cours d'attribution"
+                          : "SIRET " + esc(siret) + " · TVA intracommunautaire : " + (esc(tvaEm) || "en cours d'attribution"))
+           + (mail ? " · " + esc(mail) : "") + (web ? " · " + esc(web) : "");
+
+  /* --- En-tête --- */
+  var num = val("numero"), date = val("date");
+  var meta2;
+  if (docType === "devis") meta2 = "Valable jusqu'au " + esc(val("validite") || validiteAuto() || "…");
+  else if (docType === "bon") meta2 = ref ? "Réf. devis " + esc(ref) : "";
+  else meta2 = "Échéance : " + esc(val("echeance") || "à réception") + (ref ? " · Réf. " + esc(ref) : "");
+
+  /* --- Blocs, dans l'ordre du template --- */
+  var blocs = [];
+  blocs.push({ html:'<div class="parties">' + em + cl + '</div>' });
+  blocs.push({ table:true,
+               intro:'<div><div class="lab">Objet</div><div class="objet">' + esc(val("objet") || $("objet").placeholder) + '</div></div>',
+               rangs:rangs });
+  if (avecAbo && !facture) {
+    blocs.push({ html:'<div><div class="lab">Abonnement (hébergement, maintenance, suivi)</div>'
+      + '<table class="presta">' + COLGROUP + '<tbody><tr><td class="g"><div class="dTitre">Abonnement mensuel — engagement 12 mois</div>'
+      + '<div class="dDetail">Facturé chaque mois à compter de la mise en ligne</div></td>'
+      + '<td class="c">12</td><td>' + nb(mens) + ' / mois</td><td class="c">' + Math.round(TVA*100) + ' %</td><td>' + nb(12*mens) + '</td></tr></tbody></table>'
+      + '<div class="suiteNote">Abonnement facturé mensuellement, non inclus dans le total ci-dessous.</div></div>' });
+  }
+  blocs.push({ html:'<div class="bas"><div><div class="lab">Conditions</div><div class="cond">'
+      + cond.map(function(c){ return '<div><span class="k">' + esc(c[0]) + '</span> <span class="v">' + esc(c[1]) + '</span></div>'; }).join("")
+      + '</div></div><div class="totaux">'
+      + totaux.map(function(t){ return '<div class="tot' + (t[2] ? " " + t[2] : "") + '"><span>' + esc(t[0]) + '</span><span>' + esc(t[1]) + '</span></div>'; }).join("")
+      + '</div></div>' });
+  if (garantie) blocs.push({ html:'<div class="garantie">' + esc(garantie) + '</div>' });
+  if (facture) {
+    blocs.push({ html:'<div class="note">' + (siret
+      ? "Facture émise conformément à l'article L.441-9 du Code de commerce. Prestations réservées aux professionnels."
+      : "<strong>SIRET non renseigné :</strong> une facture ne peut être émise qu'une fois la société immatriculée.") + '</div>' });
   } else if (docType === "bon") {
-    cond = '<li>Aucun acompte : prix de création exigible à la livraison, à 30 jours date de facture.</li>'
-         + '<li>Délai estimé : ' + delai + ' semaines à réception des éléments.</li>'
-         + '<li>Engagement 12 mois sur l\'abonnement, puis reconductible.</li>'
-         + '<li>Garantie satisfait ou remboursé 30 jours (retenue de 30 % au titre des travaux réalisés).</li>'
-         + '<li>Prix de rachat du site (art. 10) : ' + (rachat ? euro(rachat) + ' HT' : '______ € HT') + '.</li>';
+    blocs.push({ html:'<div class="accords">' + accordHTML("Le prestataire — " + ENTREPRISE.nom, false) + accordHTML("Le client", true) + '</div>' });
   } else {
-    cond = '<li>Échéance de paiement : ' + (esc($("echeance").value) || "à réception de facture") + '.</li>'
-         + '<li>Pénalités de retard : taux d\'intérêt légal majoré, sans mise en demeure préalable.</li>'
-         + '<li>Indemnité forfaitaire de recouvrement : 40 € (art. L.441-10 et D.441-5 C. com.).</li>'
-         + '<li>Pas d\'escompte pour paiement anticipé.</li>';
+    blocs.push({ html:accordHTML("Bon pour accord — le client", true) });
   }
-  $("pCond").innerHTML = cond;
- 
-  var tot = "";
-  if (docType === "factAc") {
-    tot = '<div class="totRow sub"><span>Total commande HT</span><span>' + euro(ht) + '</span></div>'
-        + '<div class="totRow"><span>Acompte ' + acPct + '% HT</span><span>' + euro(acHT) + '</span></div>'
-        + '<div class="totRow"><span>TVA 20 %</span><span>' + euro(acTVA) + '</span></div>'
-        + '<div class="totRow hi"><span>NET À PAYER TTC</span><span>' + euro(acTTC) + '</span></div>';
-  } else if (docType === "factSolde") {
-    tot = '<div class="totRow sub"><span>Total commande HT</span><span>' + euro(ht) + '</span></div>'
-        + '<div class="totRow sub"><span>Acompte réglé HT</span><span>− ' + euro(acHT) + '</span></div>'
-        + '<div class="totRow"><span>Solde HT</span><span>' + euro(soldeHT) + '</span></div>'
-        + '<div class="totRow"><span>TVA 20 %</span><span>' + euro(soldeTVA) + '</span></div>'
-        + '<div class="totRow hi"><span>NET À PAYER TTC</span><span>' + euro(soldeTTC) + '</span></div>';
-  } else {
-    tot = '<div class="totRow"><span>Total création HT</span><span>' + euro(ht) + '</span></div>'
-        + '<div class="totRow"><span>TVA 20 %</span><span>' + euro(tva) + '</span></div>'
-        + '<div class="totRow hi"><span>TOTAL création TTC</span><span>' + euro(ttc) + '</span></div>';
-  }
-  $("pTot").innerHTML = tot;
- 
-  if (isFacture) {
-    $("pLegal").innerHTML = siret
-      ? 'Facture émise conformément aux articles L.441-9 du Code de commerce. Prestations réservées aux professionnels.'
-      : '<strong>SIRET non renseigné :</strong> une facture ne peut être émise qu\'une fois la société immatriculée.';
-    $("pSignZone").innerHTML = "";
-  } else if (docType === "bon") {
-    $("pLegal").innerHTML = 'Le Client reconnaît avoir pris connaissance des Conditions Générales de Vente Ortzi figurant au verso et les accepter sans réserve.';
-    $("pSignZone").innerHTML =
-      '<div class="sigs">'
-      + '<div class="sig"><div class="pLabel">LE PRESTATAIRE (Ortzi)</div><div class="pLine">Nom : ____________<br>Date : ____________<br><br>Signature :</div></div>'
-      + '<div class="sig"><div class="pLabel">LE CLIENT</div><div class="pLine">Nom : ____________<br>Date : ____________<br><em>Signature précédée de « Bon pour accord »</em></div></div>'
-      + '</div>';
-  } else {
-    $("pLegal").innerHTML = "";
-    $("pSignZone").innerHTML =
-      '<div class="accord"><div class="pLabel">BON POUR ACCORD</div>'
-      + '<div class="pLine">Date : ____________     Signature (précédée de « Bon pour accord ») :</div></div>';
-  }
- 
-  /* La classe double le style en ligne : à l'impression, la règle .cgvWrap
-     porte un !important qui écraserait un simple display:none. */
-  $("cgvWrap").classList.toggle("sansCGV", isFacture);
-  $("cgvWrap").style.display = isFacture ? "none" : "flex";
- 
-  $("pFoot").textContent = isFacture
-    ? "ORTZI — Pays Basque (Bayonne-Anglet-Biarritz) — Prestations réservées aux professionnels."
-    : (docType === "bon"
-        ? "ORTZI — Pays Basque — CGV au verso — Le Client reconnaît en avoir pris connaissance avant signature."
-        : "ORTZI — Pays Basque — La signature du devis vaut acceptation et déclenche l'établissement du bon de commande.");
+
+  modele = {
+    titre: DOCS[docType].titre, num:num, date:date, meta2:meta2,
+    blocs: blocs, pied: pied, cgv: avecCGV
+  };
 
   sauverForm();
+  planifierPagination();
 }
- 
-CHAMPS.forEach(function(id){ $(id).addEventListener("input", render); });
- 
-/* ---------- CGV : rendu du verso + tiroir d'edition ---------- */
 
-function renderCGV(){
-  var h = "";
-  CGV.forEach(function(a){
-    h += '<div class="cgvArt"><div class="cgvArtT">' + esc(a[0]) + '</div><p class="cgvArtB">' + esc(a[1]) + '</p></div>';
+var COLGROUP = '<colgroup><col><col class="cQte"><col class="cPu"><col class="cTva"><col class="cTot"></colgroup>';
+var THEAD = '<thead><tr><th class="g">Désignation</th><th class="c">Qté</th><th>PU HT €</th><th class="c">TVA</th><th>Total HT €</th></tr></thead>';
+
+function kv(k, v){
+  return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + (esc(v) || "—") + '</span></div>';
+}
+function accordHTML(titre, client){
+  var pts = '<span class="pt">……………………………………</span>';
+  return '<div class="accord"><div class="lab">' + esc(titre) + '</div>'
+    + '<div class="kv"><span class="k">Nom, qualité</span>' + pts + '</div>'
+    + '<div class="kv"><span class="k">Date</span>' + pts + '</div>'
+    + (client ? '<div class="kv"><em>Signature précédée de la mention « Bon pour accord »</em></div>' : '')
+    + '<div class="kv"><span class="k">Signature</span></div></div>';
+}
+
+/* =====================================================================
+   PAGINATION
+   Chaque page a une hauteur A4 fixe. On y place les blocs un par un et
+   on mesure : si la zone de contenu déborde, le bloc passe à la page
+   suivante. Le tableau est découpé ligne par ligne, avec son en-tête
+   répété ; les autres blocs (conditions + totaux, garantie, bon pour
+   accord) ne sont jamais coupés. La même pile de pages sert à l'aperçu,
+   à l'export PDF et à l'impression.
+   ===================================================================== */
+function frag(html){
+  var t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+function enTete(type){
+  var m = modele;
+  if (type === "premiere") {
+    return '<div class="pgHead"><img class="logo" src="' + LOGO_BLANC + '" alt="Ortzia — Agence web"><div class="sep"></div>'
+      + '<div class="droite"><div class="docTitre">' + esc(m.titre) + '</div><div class="docSous">Création de site internet</div>'
+      + '<div class="docMeta">N° ' + esc(m.num) + ' · ' + esc(m.date) + '</div>'
+      + (m.meta2 ? '<div class="docMeta">' + m.meta2 + '</div>' : '') + '</div></div>';
+  }
+  if (type === "suite") {
+    return '<div class="pgHeadSuite"><img class="logo" src="' + LOGO_BLANC + '" alt="Ortzia">'
+      + '<span class="t">' + esc(m.titre) + ' N° ' + esc(m.num) + ' — suite</span></div>';
+  }
+  var c = window.CGV_ORTZIA || {};
+  if (type === "cgv") {
+    return '<div class="pgHeadCgv"><div class="t">' + esc(c.titre || "Conditions générales de vente") + '</div>'
+      + '<div class="s">' + esc(c.sousTitre || "") + '</div></div>';
+  }
+  return '<div class="pgHeadSuite"><img class="logo" src="' + LOGO_BLANC + '" alt="Ortzia">'
+    + '<span class="t">' + esc(c.titre || "Conditions générales de vente") + ' — suite</span></div>';
+}
+
+function paginer(){
+  if (!modele) return;
+  var hote = $("pages");
+  hote.innerHTML = "";
+  var corps = null;
+
+  function nouvellePage(type){
+    var p = document.createElement("div");
+    p.className = "page";
+    p.innerHTML = enTete(type) + '<div class="pgBody"></div><div class="pgFoot">' + modele.pied + '<span class="num"></span></div>';
+    hote.appendChild(p);
+    corps = p.querySelector(".pgBody");
+  }
+  function deborde(){ return corps.scrollHeight > corps.clientHeight + 1; }
+  function vide(){ return corps.children.length === 0; }
+
+  /* Bloc insécable : sur la page courante s'il tient, sinon en haut de la
+     suivante. Un bloc plus haut qu'une page entière reste où il est. */
+  function placerBloc(html){
+    var el = frag(html);
+    corps.appendChild(el);
+    if (deborde() && corps.children.length > 1) {
+      corps.removeChild(el);
+      nouvellePage("suite");
+      corps.appendChild(el);
+    }
+  }
+
+  /* Tableau : l'intro (objet) et l'en-tête restent avec au moins une ligne. */
+  function placerTableau(b){
+    var i = 0, premier = true;
+    while (i < b.rangs.length) {
+      var debut = premier;
+      var w = frag('<div>' + (premier ? b.intro : '') + '<table class="presta" style="margin-top:' + (premier ? '3.4mm' : '0') + '">'
+                   + COLGROUP + THEAD + '<tbody></tbody></table></div>');
+      corps.appendChild(w);
+      var tb = w.querySelector("tbody"), poses = 0;
+      while (i < b.rangs.length) {
+        var tr = frag('<table><tbody>' + b.rangs[i] + '</tbody></table>').querySelector("tr");
+        tb.appendChild(tr);
+        if (deborde() && !(poses === 0 && corps.children.length === 1)) { tb.removeChild(tr); break; }
+        i++; poses++;
+      }
+      if (poses === 0) {                     /* même pas une ligne : page suivante */
+        corps.removeChild(w);
+        nouvellePage("suite");
+        continue;
+      }
+      premier = false;
+      if (i < b.rangs.length) {
+        w.appendChild(frag('<div class="suiteNote">Suite page suivante</div>'));
+        if (deborde()) {                     /* la note ne tient pas : on rend une ligne */
+          i--; tb.removeChild(tb.lastElementChild);
+          w.removeChild(w.lastElementChild);
+          if (!tb.children.length) { corps.removeChild(w); premier = debut; }
+          else w.appendChild(frag('<div class="suiteNote">Suite page suivante</div>'));
+        }
+        nouvellePage("suite");
+      }
+    }
+  }
+
+  nouvellePage("premiere");
+  modele.blocs.forEach(function(b){
+    if (b.table) placerTableau(b); else placerBloc(b.html);
   });
-  $("cgvBody").innerHTML = h;
+
+  if (modele.cgv) {
+    var c = window.CGV_ORTZIA || {};
+    var cols;
+    var colonnes = function(){ cols = frag('<div class="cgvCols"></div>'); corps.appendChild(cols); };
+    var debordeCols = function(){ return cols.scrollWidth > cols.clientWidth + 1; };
+    nouvellePage("cgv"); colonnes();
+    var elems = CGV.map(function(a){
+      return '<div class="cgvArt"><div class="cgvArtT">' + esc(a[0]) + '</div><p class="cgvArtB">' + esc(a[1]) + '</p></div>';
+    });
+    if (c.mention) elems.push('<div class="cgvMention">' + esc(c.mention) + '</div>');
+    elems.forEach(function(h){
+      var el = frag(h);
+      cols.appendChild(el);
+      if (debordeCols() && cols.children.length > 1) {
+        cols.removeChild(el);
+        nouvellePage("cgvSuite"); colonnes();
+        cols.appendChild(el);
+      }
+    });
+  }
+
+  var pages = hote.querySelectorAll(".page");
+  if (pages.length > 1) {
+    pages.forEach(function(p, k){ p.querySelector(".num").textContent = (k + 1) + " / " + pages.length; });
+  }
+  ajusterEchelle();
 }
 
+var paginationPrevue = false;
+function planifierPagination(){
+  if (paginationPrevue) return;
+  paginationPrevue = true;
+  requestAnimationFrame(function(){ paginationPrevue = false; paginer(); });
+}
+
+/* L'aperçu est réduit pour tenir dans la colonne, sans toucher à la mise
+   en page : la pagination mesure toujours à taille réelle. */
+function ajusterEchelle(){
+  var ap = $("apercu"), sc = $("scaler");
+  var s = Math.min(1, ap.clientWidth / sc.offsetWidth);
+  sc.style.transform = s < 1 ? "scale(" + s + ")" : "";
+  ap.style.height = s < 1 ? (sc.offsetHeight * s) + "px" : "";
+}
+window.addEventListener("resize", ajusterEchelle);
+
+/* ---------- Largeur de la colonne de saisie (poignée à droite) ---------- */
+(function(){
+  var CLE_LARGEUR = "ortzia.ui.largeur";
+  var MIN = 330, DEFAUT = 440;
+  var wrap = document.querySelector(".wrap"), poignee = $("resizer");
+
+  function borner(l){ return Math.max(MIN, Math.min(l, Math.round(window.innerWidth * 0.7))); }
+  function appliquer(l, garder){
+    l = borner(l);
+    wrap.style.setProperty("--editeur-l", l + "px");
+    ajusterEchelle();
+    if (garder) { try { localStorage.setItem(CLE_LARGEUR, String(l)); } catch(e){} }
+  }
+  try { var l0 = Number(localStorage.getItem(CLE_LARGEUR)); if (l0) appliquer(l0, false); } catch(e){}
+
+  poignee.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    poignee.setPointerCapture(e.pointerId);
+    document.body.classList.add("redim");
+    /* On garde l'écart entre le pointeur et le bord de la colonne, pour
+       qu'elle ne saute pas au premier mouvement. */
+    var bord = document.querySelector(".editor").getBoundingClientRect();
+    var gauche = bord.left + (e.clientX - bord.right);
+    function bouger(ev){ appliquer(ev.clientX - gauche, false); }
+    function lacher(ev){
+      poignee.removeEventListener("pointermove", bouger);
+      poignee.removeEventListener("pointerup", lacher);
+      poignee.removeEventListener("pointercancel", lacher);
+      document.body.classList.remove("redim");
+      appliquer(ev.clientX - gauche, true);
+    }
+    poignee.addEventListener("pointermove", bouger);
+    poignee.addEventListener("pointerup", lacher);
+    poignee.addEventListener("pointercancel", lacher);
+  });
+  poignee.addEventListener("dblclick", function(){
+    try { localStorage.removeItem(CLE_LARGEUR); } catch(e){}
+    appliquer(DEFAUT, false);
+  });
+  window.addEventListener("resize", function(){
+    var l = parseFloat(wrap.style.getPropertyValue("--editeur-l"));
+    if (l) appliquer(l, false);
+  });
+})();
+
+CHAMPS.forEach(function(id){ $(id).addEventListener("input", render); });
+$("avecAbo").addEventListener("change", render);
+$("avecCGV").addEventListener("change", render);
+
+/* ---------- CGV : tiroir d'édition ---------- */
 function majEtatCGV(){
   $("cgvEtat").innerHTML = CGV.length + " article" + (CGV.length > 1 ? "s" : "")
-    + " \u2014 " + (personnalisees() ? "<b>modifiées</b>" : "modèle d'origine");
+    + " — " + (personnalisees() ? "<b>modifiées sur cet ordinateur</b>" : "modèle cgv.js");
 }
 
-/* Le tiroir n'est redessine que sur un changement de structure : pendant la
-   frappe on ne touche qu'aux donnees et au document, sinon le champ perd le
-   focus a chaque caractere. */
+/* Le tiroir n'est redessiné que sur un changement de structure : pendant la
+   frappe on ne touche qu'aux données et au document, sinon le champ perd le
+   focus à chaque caractère. */
 function renderEditeurCGV(){
   var h = "";
   CGV.forEach(function(a, i){
@@ -801,8 +999,8 @@ function renderEditeurCGV(){
        + '<label class="fl" style="margin-top:9px">Texte</label>'
        + '<textarea class="artB" data-i="' + i + '" rows="5">' + esc(a[1]) + '</textarea>'
        + '<div class="artTools">'
-       +   '<button class="miniBtn" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' title="Monter">\u2191</button>'
-       +   '<button class="miniBtn" data-act="down" data-i="' + i + '"' + (i === CGV.length - 1 ? ' disabled' : '') + ' title="Descendre">\u2193</button>'
+       +   '<button class="miniBtn" data-act="up" data-i="' + i + '"' + (i === 0 ? ' disabled' : '') + ' title="Monter">↑</button>'
+       +   '<button class="miniBtn" data-act="down" data-i="' + i + '"' + (i === CGV.length - 1 ? ' disabled' : '') + ' title="Descendre">↓</button>'
        +   '<button class="miniBtn danger" data-act="del" data-i="' + i + '">Supprimer</button>'
        + '</div></div>';
   });
@@ -810,8 +1008,8 @@ function renderEditeurCGV(){
 }
 
 function majCGV(structure){
-  renderCGV();
   sauverCGV();
+  planifierPagination();
   if (structure) renderEditeurCGV();
 }
 
@@ -827,7 +1025,7 @@ $("cgvList").addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest("button[data-act]") : null;
   if (!b) return;
   var i = Number(b.getAttribute("data-i")), act = b.getAttribute("data-act"), t;
-  if (act === "up" && i > 0)                { t = CGV[i-1]; CGV[i-1] = CGV[i]; CGV[i] = t; }
+  if (act === "up" && i > 0)                   { t = CGV[i-1]; CGV[i-1] = CGV[i]; CGV[i] = t; }
   else if (act === "down" && i < CGV.length-1) { t = CGV[i+1]; CGV[i+1] = CGV[i]; CGV[i] = t; }
   else if (act === "del") {
     if (!confirm('Supprimer « ' + CGV[i][0] + ' » ?')) return;
@@ -837,7 +1035,7 @@ $("cgvList").addEventListener("click", function(e){
 });
 
 $("ajouterArt").addEventListener("click", function(){
-  CGV.push(["Article " + (CGV.length + 1) + " \u2014 Intitulé", ""]);
+  CGV.push(["Article " + (CGV.length + 1) + " — Intitulé", ""]);
   majCGV(true);
   var b = $("cgvList");
   b.scrollTop = b.scrollHeight;
@@ -847,122 +1045,16 @@ $("ajouterArt").addEventListener("click", function(){
 
 $("renumArt").addEventListener("click", function(){
   CGV.forEach(function(a, i){
-    a[0] = a[0].replace(/^\s*Article\s+\d+\s*[\u2014\u2013-]\s*/i, "Article " + (i + 1) + " \u2014 ");
+    a[0] = a[0].replace(/^\s*Article\s+\d+\s*[—–-]\s*/i, "Article " + (i + 1) + " — ");
   });
   majCGV(true);
 });
 
 $("resetArt").addEventListener("click", function(){
-  if (!confirm("Rétablir les CGV d'origine ? Vos modifications seront perdues.")) return;
+  if (!confirm("Rétablir les CGV du modèle (cgv.js) ? Vos modifications seront perdues.")) return;
   try { localStorage.removeItem(CLE_CGV); } catch(e){}
   CGV = copieModele();
-  renderCGV(); renderEditeurCGV(); majEtatCGV();
-});
-
-function nomFichier(){
-  var t = DOCS[docType].label + " " + ($("numero").value || "");
-  return t.trim().replace(/[^0-9A-Za-z\u00C0-\u00FF]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-/* Un navigateur ne sait pas produire un PDF vectoriel depuis du HTML sans
-   passer par sa fenetre d'impression. On rend donc chaque page dans un canvas
-   a 300 dpi, qu'on place dans un PDF A4 : le telechargement est direct, au
-   prix d'un texte non selectionnable. Le bouton d'impression reste la pour
-   qui veut un PDF vectoriel. */
-
-var CDN_H2C   = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-var CDN_JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-var A4_L = 210, A4_H = 297;          /* mm */
-var DPI  = 3;                        /* 210 mm a 3x ~ 300 dpi */
-
-function chargerScript(src){
-  return new Promise(function(ok, ko){
-    var b = document.createElement("script");
-    b.src = src;
-    b.onload = function(){ ok(); };
-    b.onerror = function(){ ko(new Error("script indisponible : " + src)); };
-    document.head.appendChild(b);
-  });
-}
-
-function outilsPDF(){
-  var p = Promise.resolve();
-  if (!window.html2canvas)                     p = p.then(function(){ return chargerScript(CDN_H2C); });
-  if (!(window.jspdf && window.jspdf.jsPDF))   p = p.then(function(){ return chargerScript(CDN_JSPDF); });
-  return p;
-}
-
-/* Une capture plus haute qu'une A4 est decoupee en autant de pages. */
-function ajouterAuPDF(pdf, canvas, etat){
-  var hPage = Math.floor(canvas.width * A4_H / A4_L);      /* hauteur d'une A4, en px */
-  /* Le bloc mesure souvent 1 px de plus qu'une A4, par arrondi. Sans
-     tolérance, ce pixel ouvrait une tranche supplémentaire — une page
-     blanche. On ignore tout reliquat inférieur à 1 mm. */
-  var marge = Math.max(2, Math.round(hPage / A4_H));       /* 1 mm, en px */
-  var n = Math.max(1, Math.ceil((canvas.height - marge) / hPage));
-  for (var i = 0; i < n; i++){
-    var h = Math.min(hPage, canvas.height - i * hPage);
-    if (h <= marge) break;
-    var tranche = document.createElement("canvas");
-    tranche.width = canvas.width;
-    tranche.height = h;
-    var ctx = tranche.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, tranche.width, tranche.height);
-    ctx.drawImage(canvas, 0, i * hPage, canvas.width, h, 0, 0, canvas.width, h);
-    if (etat.premiere) etat.premiere = false; else pdf.addPage();
-    pdf.addImage(tranche.toDataURL("image/jpeg", 0.95), "JPEG",
-                 0, 0, A4_L, A4_L * h / canvas.width);
-  }
-}
-
-function exporterPDF(){
-  var btn = $("exportPDF"), note = $("pdfNote");
-  var libelle = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = "G\u00e9n\u00e9ration du PDF\u2026";
-
-  var pages = [document.querySelector(".doc")];
-  if ($("cgvWrap").style.display !== "none") pages.push(document.querySelector(".cgvPage"));
-  pages.forEach(function(el){ el.classList.add("enCapture"); });
-
-  function nettoyer(){
-    pages.forEach(function(el){ el.classList.remove("enCapture"); });
-    btn.disabled = false;
-    btn.textContent = libelle;
-  }
-
-  return outilsPDF().then(function(){
-    var pdf = new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
-    var etat = { premiere:true };
-    return pages.reduce(function(chaine, el){
-      return chaine
-        .then(function(){
-          return window.html2canvas(el, {
-            scale: DPI, backgroundColor:"#ffffff", useCORS:true, logging:false
-          });
-        })
-        .then(function(canvas){ ajouterAuPDF(pdf, canvas, etat); });
-    }, Promise.resolve()).then(function(){
-      pdf.save(nomFichier() + ".pdf");
-      nettoyer();
-    });
-  }).catch(function(e){
-    nettoyer();
-    /* Hors ligne, ou page ouverte en file:// (canvas souille) : on bascule
-       sur l'impression, seul chemin encore disponible. */
-    note.innerHTML = "<b>Export PDF indisponible ici.</b> Utilisez \u00ab Imprimer \u00bb "
-                   + "puis \u00ab Enregistrer en PDF \u00bb. (" + esc(e && e.message || "erreur") + ")";
-    return null;
-  });
-}
-
-$("exportPDF").addEventListener("click", exporterPDF);
-
-$("nouveauDoc").addEventListener("click", function(){
-  if (!confirm("Vider tous les champs et repartir d'un document vierge ?\n\nVos CGV ne sont pas touchées.")) return;
-  try { localStorage.removeItem(CLE_FORM); } catch(e){}
-  location.reload();
+  renderEditeurCGV(); majEtatCGV(); planifierPagination();
 });
 
 $("ouvrirCGV").addEventListener("click", function(){
@@ -974,47 +1066,101 @@ $("fermerCGV").addEventListener("click", fermerTiroir);
 $("cgvDrawer").addEventListener("mousedown", function(e){
   if (e.target === $("cgvDrawer")) fermerTiroir();   /* clic hors du panneau */
 });
-document.addEventListener("keydown", function(e){
-  if (e.key === "Escape") fermerTiroir();
-});
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") fermerTiroir(); });
 
-renderCGV();
-majEtatCGV();
- 
-$("prixCrea").value = FORMULES[formule].prix;
-$("mensuel").value  = FORMULES[formule].mensuel;
-chargerForm();                       /* ecrase les valeurs par defaut */
-renderDocTabs(); renderFormuleChips(); renderLignes(); render();
+/* =====================================================================
+   EXPORT PDF
+   Chaque page de l'aperçu (déjà au format A4) est rendue dans un canvas
+   à ~300 dpi et posée sur une page A4 du PDF : une page d'aperçu = une
+   page de PDF, sans aucun découpage.
+   ===================================================================== */
+var CDN_H2C   = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+var CDN_JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+var A4_L = 210, A4_H = 297;   /* mm */
+var DPI  = 3;                 /* 210 mm à 3x ≈ 300 dpi */
 
-/* Identité de l'en-tête : la marque (feuille) à gauche, puis le logotype
-   « Ortzi / AGENCE WEB » en blanc. Les deux sont des fichiers distincts, ce qui
-   permet de les doser séparément. Si un fichier manque, on retombe sur le
-   logotype texte d'origine. */
-(function(){
-  function charger(el, candidats, apres){
-    var i = 0;
-    (function essayer(){
-      if (i >= candidats.length) return;   /* introuvable : on n'affiche rien */
-      var src = candidats[i++];
-      var probe = new Image();
-      probe.onload = function(){
-        el.src = src;
-        el.style.display = "block";
-        if (apres) apres();
-      };
-      probe.onerror = essayer;
-      probe.src = src;
-    })();
+function nomFichier(){
+  var t = DOCS[docType].label + " " + ($("numero").value || "");
+  return t.trim().replace(/[^0-9A-Za-zÀ-ÿ]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function chargerScript(src){
+  return new Promise(function(ok, ko){
+    var b = document.createElement("script");
+    b.src = src;
+    b.onload = function(){ ok(); };
+    b.onerror = function(){ ko(new Error("script indisponible : " + src)); };
+    document.head.appendChild(b);
+  });
+}
+function outilsPDF(){
+  var p = Promise.resolve();
+  if (!window.html2canvas)                   p = p.then(function(){ return chargerScript(CDN_H2C); });
+  if (!(window.jspdf && window.jspdf.jsPDF)) p = p.then(function(){ return chargerScript(CDN_JSPDF); });
+  return p;
+}
+function image(){ return new Promise(function(ok){ requestAnimationFrame(function(){ requestAnimationFrame(ok); }); }); }
+
+function exporterPDF(){
+  var btn = $("exportPDF"), note = $("pdfNote");
+  var libelle = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Génération du PDF…";
+  document.body.classList.add("enCapture");
+
+  function nettoyer(){
+    document.body.classList.remove("enCapture");
+    ajusterEchelle();
+    btn.disabled = false;
+    btn.textContent = libelle;
   }
 
-  charger($("logoMark"),
-          ["logo-marque.png","assets/logo-marque.png","img/logo-marque.png","logo.png"]);
+  return outilsPDF().then(function(){ return document.fonts ? document.fonts.ready : null; })
+  .then(image).then(function(){
+    var pdf = new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+    var pages = Array.prototype.slice.call(document.querySelectorAll("#pages .page"));
+    return pages.reduce(function(chaine, el, k){
+      return chaine
+        .then(function(){ return window.html2canvas(el, { scale:DPI, backgroundColor:"#ffffff", useCORS:true, logging:false }); })
+        .then(function(canvas){
+          if (k > 0) pdf.addPage();
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, A4_L, A4_H);
+        });
+    }, Promise.resolve()).then(function(){
+      pdf.save(nomFichier() + ".pdf");
+      nettoyer();
+    });
+  }).catch(function(e){
+    nettoyer();
+    /* Hors ligne, ou page ouverte en file:// (canvas souillé) : reste l'impression. */
+    note.innerHTML = "<b>Export PDF indisponible ici.</b> Utilisez « Imprimer » "
+                   + "puis « Enregistrer en PDF ». (" + esc(e && e.message || "erreur") + ")";
+    return null;
+  });
+}
+$("exportPDF").addEventListener("click", exporterPDF);
 
-  charger($("logoWord"),
-          ["logo-texte-blanc.png","assets/logo-texte-blanc.png","img/logo-texte-blanc.png"],
-          function(){ $("logoText").style.display = "none"; });
-})();
+$("nouveauDoc").addEventListener("click", function(){
+  if (!confirm("Vider tous les champs et repartir d'un document vierge ?\n\nVos CGV ne sont pas touchées.")) return;
+  try { localStorage.removeItem(CLE_FORM); localStorage.removeItem(CLE_FORM_PRECEDENTE); } catch(e){}
+  location.reload();
+});
+
+/* ---------- Démarrage ---------- */
+majEtatCGV();
+$("prixCrea").value = FORMULES[formule].prix;
+$("mensuel").value  = FORMULES[formule].mensuel;
+chargerForm();                       /* écrase les valeurs par défaut */
+renderDocTabs(); renderFormuleChips(); renderLignes(); render();
+
+/* La pagination dépend des métriques de la police : on la refait une fois
+   les polices chargées, et à chaque logo chargé (hauteur fixée en CSS, mais
+   par prudence). */
+if (document.fonts) {
+  document.fonts.ready.then(planifierPagination);
+  document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", planifierPagination);
+}
+window.addEventListener("load", planifierPagination);
+window.addEventListener("beforeprint", function(){ paginer(); });
 </script>
 </body>
 </html>
- 
