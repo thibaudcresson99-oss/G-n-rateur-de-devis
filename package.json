@@ -1,0 +1,25 @@
+{
+  "name": "ortzia-generateur-devis",
+  "private": true,
+  "type": "module",
+  "description": "Générateur de devis et factures Ortzia : page statique + fonctions Vercel (Neon, Resend).",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "icones": "node scripts/icones.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "@vercel/functions": "^2.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "html2canvas": "1.4.1",
+    "jspdf": "2.5.1",
+    "puppeteer-core": "^24.0.0"
+  }
+}

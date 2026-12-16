@@ -2,16 +2,16 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Ouvrir index.html (Edge)",
+      "name": "Ouvrir le générateur (npm run dev, Edge)",
       "type": "msedge",
       "request": "launch",
-      "file": "${workspaceFolder}/index.html"
+      "url": "http://localhost:3000"
     },
     {
-      "name": "Ouvrir index.html (Chrome)",
+      "name": "Ouvrir le générateur (npm run dev, Chrome)",
       "type": "chrome",
       "request": "launch",
-      "file": "${workspaceFolder}/index.html"
+      "url": "http://localhost:3000"
     }
   ]
 }

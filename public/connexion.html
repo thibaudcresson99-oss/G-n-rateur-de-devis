@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#24728D" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Devis Ortzia" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<title>Connexion — Ortzia</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center;
+         background:#EDF1F3; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; color:#1D2A30;
+         padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+  form { width:100%; max-width:380px; background:#fff; border:1px solid #DDE4E7; border-radius:14px; overflow:hidden; }
+  .tete { background:#24728D; color:#fff; padding:22px 24px; }
+  .tete b { display:block; font-size:24px; font-weight:300; font-style:italic; }
+  .tete span { font-size:11px; letter-spacing:.24em; text-transform:uppercase; opacity:.9; }
+  .corps { padding:22px 24px 24px; }
+  label { display:block; font-size:13px; color:#5E6C72; font-weight:500; margin:0 0 6px; }
+  input { width:100%; font-size:17px; padding:12px 13px; min-height:48px; border:1px solid #DDE4E7; border-radius:9px;
+          margin-bottom:16px; font-family:inherit; color:#1D2A30; }
+  input:focus { outline:none; border-color:#24728D; box-shadow:0 0 0 3px rgba(36,114,141,.18); }
+  button { width:100%; min-height:50px; border:none; border-radius:9px; background:#24728D; color:#fff;
+           font-size:16px; font-weight:600; font-family:inherit; cursor:pointer; }
+  button:hover { background:#1A5266; }
+  .err { display:none; background:#F8E9E7; color:#7E2419; border:1px solid #EBC3BD; border-radius:9px;
+         padding:10px 12px; font-size:14px; margin:0 0 16px; }
+  .err.on { display:block; }
+  .note { font-size:12px; color:#5E6C72; text-align:center; margin:14px 0 0; }
+</style>
+</head>
+<body>
+<form method="post" action="/api/connexion">
+  <div class="tete"><b>Ortzia</b><span>Générateur de devis</span></div>
+  <div class="corps">
+    <p class="err" id="err" role="alert">Identifiant ou mot de passe incorrect.</p>
+    <label for="identifiant">Identifiant</label>
+    <input id="identifiant" name="identifiant" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+    <label for="motdepasse">Mot de passe</label>
+    <input id="motdepasse" name="motdepasse" type="password" autocomplete="current-password" required>
+    <input type="hidden" name="suite" id="suite" value="/">
+    <button type="submit">Se connecter</button>
+    <p class="note">Session conservée 30 jours sur cet appareil.</p>
+  </div>
+</form>
+<script>
+  var p = new URLSearchParams(location.search);
+  if (p.get("erreur")) document.getElementById("err").classList.add("on");
+  if (p.get("suite")) document.getElementById("suite").value = p.get("suite");
+</script>
+</body>
+</html>

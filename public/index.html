@@ -2,8 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#24728D" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Devis Ortzia" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 <title>Ortzia — Générateur de devis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -270,10 +279,128 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
   .impressionBloquee .wrap { display:none !important; }
   .impressionBloquee .printBlock { display:block; padding:30mm 20mm; font-family:var(--sans); font-size:13px; line-height:1.6; color:var(--danger); }
 }
+/* =====================================================================
+   DOCUMENT COURANT, ENVOI, MES DOCUMENTS, FENÊTRES
+   ===================================================================== */
+.etatDoc { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.badge { font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:4px 9px; border-radius:20px; }
+.badge.brouillon { background:#F5F7F8; color:var(--texte-doux); border:1px solid var(--ligne); }
+.badge.emis { background:#EAF5EE; color:#1F6B3A; border:1px solid #BFE0CB; }
+.numDoc { font-size:15px; font-weight:600; color:var(--titre); font-variant-numeric:tabular-nums; }
+.sync { font-size:12px; color:var(--texte-doux); margin-left:auto; }
+.sync.ko { color:#7A5A12; }
+.docBtns { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:12px; }
+.envoisDoc { font-size:12px; color:var(--texte-doux); margin:8px 0 0; line-height:1.5; }
+.preset { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; margin-top:8px;
+          background:#F2F7F9; border:1px dashed var(--petrole); color:var(--petrole); padding:11px 13px; font-size:14px; text-align:left; }
+.preset:hover, .preset:active { background:var(--petrole); color:#fff; border-style:solid; }
+.preset b { font-weight:600; white-space:nowrap; }
+.stepper { display:flex; align-items:stretch; }
+.stepper button { width:44px; flex-shrink:0; background:#F2F7F9; color:var(--petrole); border:1px solid var(--ligne); font-size:20px; line-height:1; }
+.stepper button:first-child { border-radius:var(--r-sm) 0 0 var(--r-sm); }
+.stepper button:last-child { border-radius:0 var(--r-sm) var(--r-sm) 0; }
+.stepper input { border-radius:0; text-align:center; border-left:none; border-right:none; }
+.actions { display:flex; flex-direction:column; gap:8px; }
+.actions .duo { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.btnSec { background:#fff; color:var(--petrole); border:1.5px solid var(--petrole); }
+.btnSec:hover { background:#F2F7F9; }
+.btn:disabled { opacity:.6; cursor:default; }
+.donnees { display:flex; flex-wrap:wrap; gap:6px; }
+.donnees .miniBtn { flex:1 1 auto; }
+input[readonly] { background:#F5F7F8; color:var(--titre); }
+
+/* Mes documents */
+.docItem { background:#fff; border:1px solid var(--ligne); border-radius:var(--r-sm); padding:11px 12px; margin-bottom:8px; }
+.docItem.courant { border-color:var(--petrole); box-shadow:0 0 0 2px var(--ui-focus); }
+.docItem .l1 { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+.docItem .num { font-weight:600; color:var(--titre); font-size:14px; }
+.docItem .ttc { font-variant-numeric:tabular-nums; color:var(--titre); font-size:14px; white-space:nowrap; }
+.docItem .l2 { font-size:13px; color:var(--texte); margin-top:3px; }
+.docItem .l3 { font-size:12px; color:var(--texte-doux); margin-top:2px; }
+.docItem .outils { display:flex; gap:6px; margin-top:9px; }
+.docItem .outils .miniBtn { flex:1; }
+.vide { text-align:center; color:var(--texte-doux); font-size:14px; padding:30px 10px; }
+
+/* Fenêtre modale (feuille du bas sur téléphone) */
+.modal { position:fixed; inset:0; background:rgba(16,40,50,.48); z-index:60; display:none; align-items:center; justify-content:center; padding:16px; }
+.modal.open { display:flex; }
+.modalPanel { background:#fff; border-radius:14px; width:min(520px,100%); max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow-y:auto; }
+.modalHead { background:var(--petrole); color:#fff; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:1; }
+.modalHead .t { font-size:16px; font-style:italic; }
+.modalBody { padding:18px; }
+.modalBody .fld { margin-bottom:12px; }
+.modalBody textarea { min-height:220px; line-height:1.5; resize:vertical; }
+.modalBody .btn + .btn, .modalBody .btn + .btnLight { margin-top:8px; }
+.resultat { text-align:center; padding:8px 4px 4px; }
+.resultat .ico { width:58px; height:58px; border-radius:50%; margin:0 auto 12px; display:flex; align-items:center; justify-content:center; font-size:30px; }
+.resultat.ok .ico { background:#EAF5EE; color:#1F6B3A; }
+.resultat.ko .ico { background:#F8E9E7; color:var(--danger); }
+.resultat h3 { margin:0 0 8px; font-size:18px; color:var(--titre); font-weight:600; }
+.resultat p { margin:0 0 6px; font-size:14px; line-height:1.5; color:var(--texte); }
+.resultat .detail { font-size:13px; color:var(--texte-doux); }
+.resultat .btn { margin-top:14px; }
+.fichierPdf { display:flex; align-items:center; gap:12px; background:#F5F7F8; border:1px solid var(--ligne); border-radius:var(--r-sm); padding:12px; margin-bottom:14px; font-size:14px; color:var(--titre); word-break:break-all; }
+.fichierPdf .pdfIco { flex-shrink:0; width:38px; height:46px; border-radius:4px; background:var(--danger); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; }
+
+/* Voile pendant la génération / l'envoi */
+.voile { position:fixed; inset:0; z-index:70; background:rgba(237,241,243,.92); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; font-size:15px; color:var(--titre); }
+.voile.on { display:flex; }
+.roue { width:38px; height:38px; border-radius:50%; border:3px solid var(--ligne); border-top-color:var(--petrole); animation:tourne .8s linear infinite; }
+@keyframes tourne { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .roue { animation-duration:2.4s; } }
+
+.barreMobile { display:none; }
+/* Le champ « Désignation » d'une ligne porte la classe .lab, qui sert aussi
+   aux petits titres du document : on lui rend un style de champ. */
+.ligne input.lab { font-size:14px; font-weight:400; letter-spacing:normal; text-transform:none; color:var(--titre); margin:0; }
+@media screen and (max-width:980px) { .ligne input.lab { font-size:16px; } }
+
 @media screen and (max-width:980px) {
-  .wrap { grid-template-columns:1fr; padding:16px; gap:18px; }
-  .editor { position:static; max-height:none; overflow:visible; }
+  .wrap { grid-template-columns:1fr; padding:12px 12px calc(96px + env(safe-area-inset-bottom)); gap:18px; }
+  .editor { position:static; max-height:none; overflow:visible; padding:0; }
   .resizer { display:none; }
+
+  /* Saisie confortable au doigt ; 16 px minimum = pas de zoom automatique sur iPhone */
+  input, textarea, select { font-size:16px; min-height:46px; padding:11px 12px; }
+  textarea { min-height:120px; }
+  .ligne .det { font-size:16px; padding:10px 12px; }
+  label.fl { font-size:13px; }
+  .grid3 { grid-template-columns:1fr; gap:0; }
+  .grid2 { gap:10px; }
+  .card { padding:16px 14px; }
+  .chip, .docTab { min-height:44px; font-size:14px; }
+  .addChip { min-height:40px; font-size:14px; padding:8px 12px; }
+  .miniBtn { min-height:42px; font-size:14px; }
+  .btn { min-height:50px; font-size:16px; }
+  .btnLight { min-height:46px; font-size:15px; }
+  .toggle { font-size:15px; min-height:40px; }
+  .toggle input { width:22px; height:22px; min-height:0; }
+  .del { width:44px; height:46px; }
+  .ligneHaut { flex-wrap:wrap; }
+  .ligneHaut .lab { flex:1 1 100%; }
+  .ligneHaut .qte { flex:0 0 76px; width:76px; }
+  .ligneHaut .pu { flex:1 1 auto; width:auto; }
+  .colsLigne { display:none !important; }
+  .brandLogo { height:46px; }
+  .stepper button { width:52px; }
+  .actions { display:none; }               /* remplacées par la barre du bas */
+  .confCard { scroll-margin-top:12px; }
+
+  /* Saisie OU aperçu. L'aperçu reste mis en page (hors écran) pour la
+     pagination et la capture PDF. */
+  body:not(.vueApercu) .apercu { position:absolute; left:-10000px; top:0; width:100vw; visibility:hidden; pointer-events:none; }
+  body.vueApercu .editor { display:none; }
+  body.enCapture .apercu { visibility:visible; left:0; }
+
+  .barreMobile { display:grid; grid-template-columns:1fr 1.2fr 1.2fr; gap:8px; position:fixed; left:0; right:0; bottom:0; z-index:40;
+                 background:rgba(255,255,255,.97); border-top:1px solid var(--ligne); box-shadow:0 -6px 24px rgba(16,40,50,.08);
+                 padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+  .barreMobile button { min-height:52px; font-size:15px; padding:6px 8px; }
+
+  .modal { align-items:flex-end; padding:0; }
+  .modalPanel { width:100%; border-radius:16px 16px 0 0; max-height:92vh; max-height:92dvh; padding-bottom:env(safe-area-inset-bottom); }
+  .drawerPanel { width:100%; }
+  .drawerClose { width:44px; height:44px; }
 }
 </style>
 </head>
@@ -286,9 +413,24 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
       <span class="brandSub">Générateur<br>de devis</span>
     </div>
 
+    <div class="card" id="cardDoc">
+      <span class="h">Document</span>
+      <div class="etatDoc">
+        <span class="badge brouillon" id="badgeStatut">Brouillon</span>
+        <span class="numDoc" id="numDoc"></span>
+        <span class="sync" id="sync" aria-live="polite"></span>
+      </div>
+      <p class="envoisDoc" id="envoisDoc" hidden></p>
+      <div class="docBtns">
+        <button class="btnLight" id="ouvrirDocs">Mes documents</button>
+        <button class="btnLight" id="nouveauDoc">Nouveau document</button>
+      </div>
+    </div>
+
     <div class="card">
       <span class="h">Produit</span>
       <div class="docTabs" id="produitTabs"></div>
+      <button class="preset" id="presetNfc" type="button"><span>Plaque NFC avis Google</span><b>40 € TTC</b></button>
     </div>
 
     <div class="card">
@@ -300,66 +442,74 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
     <div class="card">
       <span class="h">Références</span>
       <div class="grid2">
-        <div class="fld"><label class="fl">N° du document</label><input id="numero" value="DEV-2026-001"></div>
-        <div class="fld"><label class="fl">Date</label><input id="date"></div>
+        <div class="fld"><label class="fl" for="numero">N° du document</label><input id="numero" readonly tabindex="-1"></div>
+        <div class="fld"><label class="fl" for="date">Date</label><input id="date" placeholder="jj/mm/aaaa" autocomplete="off"></div>
       </div>
       <div class="grid2">
-        <div class="fld"><label class="fl">Valable jusqu'au (devis)</label><input id="validite"></div>
-        <div class="fld"><label class="fl">Échéance (facture)</label><input id="echeance" placeholder="à réception"></div>
+        <div class="fld"><label class="fl" for="validite">Valable jusqu'au (devis)</label><input id="validite" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="echeance">Échéance (facture)</label><input id="echeance" placeholder="à réception" autocomplete="off"></div>
       </div>
-      <div class="fld"><label class="fl">Réf. document lié</label><input id="refDevis" placeholder="DEV-2026-001"></div>
+      <div class="fld"><label class="fl" for="refDevis">Réf. document lié</label><input id="refDevis" placeholder="DEV-2026-001" autocapitalize="characters" autocomplete="off"></div>
     </div>
 
     <div class="card">
       <span class="h">Émetteur — Ortzia</span>
       <div class="grid2">
-        <div class="fld"><label class="fl">SIRET (vide = en cours)</label><input id="siret" placeholder="en cours d'immatriculation"></div>
-        <div class="fld"><label class="fl">TVA intracom. (vide = en cours)</label><input id="tvaEm" placeholder="en cours d'attribution"></div>
+        <div class="fld"><label class="fl" for="siret">SIRET (vide = en cours)</label><input id="siret" inputmode="numeric" autocomplete="off" placeholder="en cours d'immatriculation"></div>
+        <div class="fld"><label class="fl" for="tvaEm">TVA intracom. (vide = en cours)</label><input id="tvaEm" autocapitalize="characters" autocomplete="off" placeholder="en cours d'attribution"></div>
       </div>
-      <div class="fld"><label class="fl">Adresse du siège</label><input id="adrSiege"></div>
+      <div class="fld"><label class="fl" for="adrSiege">Adresse du siège</label><input id="adrSiege" autocomplete="off"></div>
       <div class="grid3">
-        <div class="fld"><label class="fl">Email</label><input id="mailEm"></div>
-        <div class="fld"><label class="fl">Téléphone</label><input id="telEm"></div>
-        <div class="fld"><label class="fl">Site web</label><input id="webEm"></div>
+        <div class="fld"><label class="fl" for="mailEm">Email</label><input id="mailEm" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="telEm">Téléphone</label><input id="telEm" type="tel" inputmode="tel" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="webEm">Site web</label><input id="webEm" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
       </div>
     </div>
 
     <div class="card">
       <span class="h">Client</span>
-      <div class="fld"><label class="fl">Raison sociale</label><input id="cNom"></div>
+      <div class="fld"><label class="fl" for="cNom">Raison sociale</label><input id="cNom" autocomplete="off" autocapitalize="words"></div>
       <div class="grid2">
-        <div class="fld"><label class="fl">Adresse</label><input id="cAdr"></div>
-        <div class="fld"><label class="fl">CP / Ville</label><input id="cCp"></div>
+        <div class="fld"><label class="fl" for="cAdr">Adresse</label><input id="cAdr" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="cCp">CP / Ville</label><input id="cCp" autocomplete="off"></div>
       </div>
       <div class="grid2">
-        <div class="fld"><label class="fl">SIREN</label><input id="cSiren"></div>
-        <div class="fld"><label class="fl">TVA intracom.</label><input id="cTva"></div>
+        <div class="fld"><label class="fl" for="cSiren">SIREN</label><input id="cSiren" inputmode="numeric" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="cTva">TVA intracom.</label><input id="cTva" autocapitalize="characters" autocomplete="off"></div>
       </div>
       <div class="grid3">
-        <div class="fld"><label class="fl">Contact (nom)</label><input id="cContact"></div>
-        <div class="fld"><label class="fl">Email</label><input id="cMail"></div>
-        <div class="fld"><label class="fl">Téléphone</label><input id="cTel"></div>
+        <div class="fld"><label class="fl" for="cContact">Contact (nom)</label><input id="cContact" autocomplete="off" autocapitalize="words"></div>
+        <div class="fld"><label class="fl" for="cMail">Email</label><input id="cMail" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div>
+        <div class="fld"><label class="fl" for="cTel">Téléphone</label><input id="cTel" type="tel" inputmode="tel" autocomplete="off"></div>
       </div>
     </div>
 
     <div class="card">
       <span class="h">Objet</span>
-      <div class="fld"><input id="objet"></div>
+      <div class="fld"><input id="objet" aria-label="Objet" autocomplete="off"></div>
     </div>
 
     <div class="card" id="cardNfc">
       <span class="h">Plaques NFC</span>
+      <div class="fld"><label class="fl" for="nfcLabel">Désignation</label><input id="nfcLabel" value="Plaque NFC avis Google" autocomplete="off"></div>
+      <div class="fld"><label class="fl" for="nfcDetail">Description</label><input id="nfcDetail" value="Plaque personnalisée programmée vers votre fiche Google, prête à poser" autocomplete="off"></div>
       <div class="grid2">
-        <div class="fld"><label class="fl">Quantité</label><input id="nfcQte" type="number" min="1" step="1" value="1"></div>
-        <div class="fld"><label class="fl">Prix unitaire HT (€)</label><input id="nfcPu" type="number" step="0.01" value="33.33"></div>
+        <div class="fld"><label class="fl" for="nfcQte">Quantité</label>
+          <div class="stepper">
+            <button type="button" id="nfcMoins" aria-label="Une plaque de moins">−</button>
+            <input id="nfcQte" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" value="1">
+            <button type="button" id="nfcPlus" aria-label="Une plaque de plus">+</button>
+          </div>
+        </div>
+        <div class="fld"><label class="fl" for="nfcTtc">Prix unitaire TTC (€)</label><input id="nfcTtc" type="number" inputmode="decimal" step="0.01" min="0" value="40"></div>
       </div>
-      <div class="fld"><label class="fl">Description</label><input id="nfcDetail" value="Plaque NFC personnalisée, programmée avec le lien de votre choix (avis Google, site, réseaux sociaux)"></div>
+      <p class="hint" id="nfcHt"></p>
     </div>
 
     <div class="card" id="cardFormule">
       <span class="h">Formule</span>
       <div class="row" id="formuleChips"></div>
-      <div class="fld"><label class="fl">Prix création HT (€)</label><input id="prixCrea" type="number"></div>
+      <div class="fld"><label class="fl" for="prixCrea">Prix création HT (€)</label><input id="prixCrea" type="number" inputmode="decimal" step="0.01"></div>
     </div>
 
     <div class="card">
@@ -372,14 +522,14 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
     <div class="card" id="cardAbo">
       <span class="h">Abonnement</span>
       <label class="toggle"><input type="checkbox" id="avecAbo" checked> Inclure l'abonnement (engagement 12 mois)</label>
-      <div class="fld"><label class="fl">Abonnement HT (€ / mois)</label><input id="mensuel" type="number"></div>
+      <div class="fld"><label class="fl" for="mensuel">Abonnement HT (€ / mois)</label><input id="mensuel" type="number" inputmode="decimal" step="0.01"></div>
     </div>
 
     <div class="card">
       <span class="h">Conditions</span>
       <div class="grid3">
-        <div class="fld" id="fldAcompte"><label class="fl">Acompte (%)</label><input id="acompte" type="number" value="30"></div>
-        <div class="fld"><label class="fl">Délai (sem.)</label><input id="delai" type="number" value="4"></div>
+        <div class="fld" id="fldAcompte"><label class="fl" for="acompte">Acompte (%)</label><input id="acompte" type="number" inputmode="numeric" value="30"></div>
+        <div class="fld"><label class="fl" for="delai">Délai (sem.)</label><input id="delai" type="number" inputmode="numeric" value="4"></div>
       </div>
     </div>
 
@@ -395,12 +545,26 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
       <div id="confListe"></div>
     </div>
 
-    <button class="btn btnMain" id="exportPDF">Exporter en PDF (A4)</button>
-    <p class="hint" id="pdfNote">Téléchargement direct, identique à l'aperçu.</p>
-    <button class="btnLight" id="imprimer" style="margin-top:4px">Imprimer…</button>
-    <button class="miniBtn" id="nouveauDoc" style="width:100%; margin-top:6px">Nouveau document — vider les champs</button>
-    <p class="hint">Vos saisies sont conservées sur cet ordinateur.</p>
-    <button class="miniBtn" id="exporterDonnees" style="width:100%; margin-top:6px">Exporter mes données (registre + CGV)</button>
+    <div class="actions">
+      <div class="duo">
+        <button class="btn btnMain" id="envoyerMail">Envoyer par mail</button>
+        <button class="btn btnSec" id="partager">Partager…</button>
+      </div>
+      <button class="btn btnMain" id="exportPDF">Exporter en PDF (A4)</button>
+      <button class="btnLight" id="imprimer">Imprimer…</button>
+    </div>
+    <p class="hint" id="pdfNote">Le numéro définitif est attribué à la première émission (envoi, partage, PDF ou impression).</p>
+
+    <div class="card">
+      <span class="h">Données</span>
+      <div class="donnees">
+        <button class="miniBtn" id="exporterDonnees">Exporter mes données</button>
+        <button class="miniBtn" id="importerDonnees">Importer l'ancienne version…</button>
+        <input type="file" id="fichierImport" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint">Documents, numérotation et CGV sont enregistrés en ligne et partagés entre vos appareils.</p>
+      <form method="post" action="/api/deconnexion" style="margin-top:10px"><button class="miniBtn" style="width:100%">Se déconnecter de cet appareil</button></form>
+    </div>
   </div>
 
   <div class="resizer no-print" id="resizer" title="Glisser pour agrandir — double-clic pour revenir à la largeur d'origine"></div>
@@ -410,6 +574,32 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
   </div>
 </div>
 
+<div class="barreMobile no-print" id="barreMobile">
+  <button class="btnLight" id="basculerVue">Aperçu</button>
+  <button class="btn btnSec" id="partagerM">Partager</button>
+  <button class="btn btnMain" id="envoyerMailM">Envoyer</button>
+</div>
+
+<!-- ===== MES DOCUMENTS ===== -->
+<div class="drawer no-print" id="docsDrawer">
+  <div class="drawerPanel">
+    <div class="drawerHead">
+      <span class="drawerTitle">Mes documents</span>
+      <button class="drawerClose" id="fermerDocs" title="Fermer" aria-label="Fermer">&times;</button>
+    </div>
+    <div class="drawerBody" id="docsListe"></div>
+  </div>
+</div>
+
+<!-- ===== FENÊTRE (envoi, partage, résultat) ===== -->
+<div class="modal no-print" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitre">
+  <div class="modalPanel">
+    <div class="modalHead"><span class="t" id="modalTitre"></span><button class="drawerClose" id="fermerModal" aria-label="Fermer">&times;</button></div>
+    <div class="modalBody" id="modalCorps"></div>
+  </div>
+</div>
+<div class="voile no-print" id="voile" aria-live="assertive"><div class="roue"></div><div id="voileTexte">Génération du PDF…</div></div>
+
 <div class="printBlock" id="printBlock"></div>
 
 <!-- ===== ÉDITEUR DE CGV ===== -->
@@ -417,9 +607,9 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
   <div class="drawerPanel">
     <div class="drawerHead">
       <span class="drawerTitle">Conditions générales de vente</span>
-      <button class="drawerClose" id="fermerCGV" title="Fermer">&times;</button>
+      <button class="drawerClose" id="fermerCGV" title="Fermer" aria-label="Fermer">&times;</button>
     </div>
-    <p class="drawerNote">Les modifications faites ici sont conservées sur cet ordinateur uniquement. Pour changer le modèle pour de bon, modifiez le fichier <b>cgv.js</b>. « Renuméroter » corrige les titres, pas les renvois dans le texte (« … défini à l'article 5 ») : à relire.</p>
+    <p class="drawerNote">Les modifications faites ici sont enregistrées en ligne et partagées entre vos appareils. Pour changer le modèle de référence, modifiez le fichier <b>cgv.js</b>. « Renuméroter » corrige les titres, pas les renvois dans le texte (« … défini à l'article 5 ») : à relire.</p>
     <div class="drawerBody" id="cgvList"></div>
     <div class="drawerFoot">
       <button class="miniBtn" id="ajouterArt">+ Ajouter un article</button>
@@ -485,24 +675,37 @@ var PRODUITS = {
   nfc:  { label:"Plaques NFC",   sous:"Plaques NFC",               docs:["devis","bon","facture"],           delai:2 }
 };
 
-/* ---------- Sauvegarde locale ---------- */
-var CLE_CGV  = "ortzia.cgv.v1";
-var CLE_FORM = "ortzia.form.v1";
+/* ---------- Document courant ----------
+   Chaque document a un identifiant (UUID). Son contenu est gardé en cache
+   sur l'appareil et enregistré en ligne (/api/documents) quelques instants
+   après chaque modification. Le numéro définitif est attribué par le
+   serveur à la première émission (/api/emettre). */
+var CLE_FORM = "ortzia.form.v1";      /* cache local du document courant */
+var CLE_CGV  = "ortzia.cgv.v1";       /* cache local des CGV personnalisées */
 /* Saisies de la version précédente du générateur : reprises une seule fois. */
 var CLE_FORM_PRECEDENTE = "ortzi.form.v1";
 var RENOMMES = { siretOrtzi:"siret", mailOrtzi:"mailEm", cSiret:"cSiren" };
 
-var CHAMPS = ["numero","date","validite","refDevis","echeance",
+var CHAMPS = ["date","validite","refDevis","echeance",
               "siret","tvaEm","adrSiege","mailEm","telEm","webEm",
               "cNom","cAdr","cCp","cSiren","cTva","cContact","cMail","cTel",
               "objet","prixCrea","mensuel","acompte","delai",
-              "nfcQte","nfcPu","nfcDetail"];
+              "nfcLabel","nfcDetail","nfcQte","nfcTtc"];
+var EMETTEUR = ["siret","tvaEm","adrSiege","mailEm","telEm","webEm"];   /* repris d'un document à l'autre */
+
+/* Produit prédéfini : un tap dans la carte « Produit ». */
+var PRESET_NFC = { label:"Plaque NFC avis Google",
+                   detail:"Plaque personnalisée programmée vers votre fiche Google, prête à poser",
+                   ttc:40 };
+var SIGNATAIRE = "Thibaud Cresson";   /* signature proposée dans les emails (modifiable avant envoi) */
 
 var formule = "pro";
 var produit = "site";
 var lignesPar = { site:[], nfc:[] };   /* lignes propres à chaque produit */
 var lignes = lignesPar.site;           /* {label, detail, qte, pu} — hors ligne principale */
 var docType = "devis";
+/* id, numéro (null tant que brouillon), statut, date d'émission, envois, dernière modification locale */
+var doc = { id:null, numero:null, statut:"brouillon", emisLe:null, envois:[], majLe:0 };
 
 function $(id){ return document.getElementById(id); }
 function nb(n){ return (Number(n)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
@@ -510,6 +713,16 @@ function euro(n){ return nb(n) + " €"; }
 function qteTxt(n){ return (Number(n)||0).toLocaleString("fr-FR",{maximumFractionDigits:2}); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function val(id){ return $(id).value.trim(); }
+/* Arrondi au centime (montants affichés et totalisés). */
+function cent(x){ return Math.round(((Number(x)||0) + (x < 0 ? -Number.EPSILON : Number.EPSILON)) * 100) / 100; }
+
+function nouvelId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var o = new Uint8Array(16); crypto.getRandomValues(o);
+  o[6] = (o[6] & 15) | 64; o[8] = (o[8] & 63) | 128;
+  var h = Array.prototype.map.call(o, function(b){ return (b + 256).toString(16).slice(1); }).join("");
+  return h.slice(0,8) + "-" + h.slice(8,12) + "-" + h.slice(12,16) + "-" + h.slice(16,20) + "-" + h.slice(20);
+}
 
 function normLigne(l){
   l = l || {};
@@ -521,51 +734,224 @@ function normLigne(l){
   };
 }
 
-function sauverForm(){
+/* ---------- Appels au serveur ---------- */
+function ErreurApi(message, statut, code){ var e = new Error(message); e.statut = statut; e.code = code; return e; }
+function api(methode, chemin, corps){
+  var init = { method:methode, credentials:"same-origin", headers:{} };
+  if (corps instanceof FormData) init.body = corps;
+  else if (corps !== undefined) { init.body = JSON.stringify(corps); init.headers["content-type"] = "application/json"; }
+  return fetch(chemin, init).catch(function(){
+    throw ErreurApi("Pas de connexion internet.", 0, "RESEAU");
+  }).then(function(r){
+    return r.text().then(function(t){
+      var d = null; try { d = t ? JSON.parse(t) : null; } catch(e){}
+      if (r.status === 401) sessionExpiree();
+      if (!r.ok) throw ErreurApi((d && d.erreur) || ("Erreur " + r.status + "."), r.status, d && d.code);
+      return d;
+    });
+  });
+}
+var sessionSignalee = false;
+function sessionExpiree(){
+  if (sessionSignalee) return;
+  sessionSignalee = true;
+  sauverLocal();
+  alert("Votre session a expiré : reconnectez-vous. Votre saisie est conservée sur cet appareil.");
+  location.href = "/connexion";
+}
+
+/* ---------- État du document <-> formulaire ---------- */
+function etatCourant(){
+  var d = { champs:{}, formule:formule, docType:docType, produit:produit,
+            lignes:lignesPar.site, lignesNfc:lignesPar.nfc,
+            avecAbo:$("avecAbo").checked, avecCGV:$("avecCGV").checked };
+  CHAMPS.forEach(function(id){ d.champs[id] = $(id).value; });
+  return d;
+}
+function appliquerEtat(d){
+  d = d || {};
+  var ch = d.champs || {};
+  Object.keys(RENOMMES).forEach(function(ancien){
+    if (typeof ch[ancien] === "string" && ch[RENOMMES[ancien]] === undefined) ch[RENOMMES[ancien]] = ch[ancien];
+  });
+  /* Ancien champ « prix unitaire HT » des plaques : converti en TTC. */
+  if (ch.nfcTtc === undefined && typeof ch.nfcPu === "string" && ch.nfcPu !== "35" && Number(ch.nfcPu) > 0)
+    ch.nfcTtc = String(cent(Number(ch.nfcPu) * (1 + TVA)));
+  CHAMPS.forEach(function(id){ if (typeof ch[id] === "string") $(id).value = ch[id]; });
+  if (d.formule && FORMULES[d.formule]) formule = d.formule;
+  if (d.produit && PRODUITS[d.produit]) produit = d.produit;
+  if (d.docType && PRODUITS[produit].docs.indexOf(d.docType) >= 0) docType = d.docType;
+  if (Array.isArray(d.lignes))    lignesPar.site = d.lignes.map(normLigne);
+  if (Array.isArray(d.lignesNfc)) lignesPar.nfc  = d.lignesNfc.map(normLigne);
+  lignes = lignesPar[produit];
+  if (typeof d.avecAbo === "boolean") $("avecAbo").checked = d.avecAbo;
+  if (typeof d.avecCGV === "boolean") $("avecCGV").checked = d.avecCGV;
+}
+
+/* Valeurs par défaut du formulaire, relevées au chargement de la page. */
+var DEFAUTS = {};
+function releverDefauts(){ CHAMPS.forEach(function(id){ DEFAUTS[id] = $(id).value; }); }
+/* Formulaire vierge ; garderEmetteur : reprend SIRET, adresse… du document courant. */
+function reinitialiser(garderEmetteur){
+  var em = {};
+  if (garderEmetteur) EMETTEUR.forEach(function(id){ em[id] = $(id).value; });
+  CHAMPS.forEach(function(id){ $(id).value = DEFAUTS[id] || ""; });
+  EMETTEUR.forEach(function(id){ if (em[id] !== undefined) $(id).value = em[id]; });
+  formule = "pro"; produit = "site"; docType = "devis";
+  lignesPar = { site:[], nfc:[] }; lignes = lignesPar.site;
+  $("prixCrea").value = FORMULES[formule].prix;
+  $("mensuel").value  = FORMULES[formule].mensuel;
+  $("date").value = fmtDate(new Date());
+  $("avecAbo").checked = true; $("avecCGV").checked = true;
+  doc = { id:nouvelId(), numero:null, statut:"brouillon", emisLe:null, envois:[], majLe:0 };
+}
+function rafraichirTout(){
+  appliquerProduit(); renderDocTabs(); renderFormuleChips(); renderLignes(); render(); majEtatDoc();
+}
+
+function lireLocal(){
   try {
-    var d = { champs:{}, formule:formule, docType:docType, produit:produit,
-              lignes:lignesPar.site, lignesNfc:lignesPar.nfc,
-              avecAbo:$("avecAbo").checked, avecCGV:$("avecCGV").checked };
-    CHAMPS.forEach(function(id){ d.champs[id] = $(id).value; });
+    var brut = localStorage.getItem(CLE_FORM) || localStorage.getItem(CLE_FORM_PRECEDENTE);
+    return brut ? JSON.parse(brut) : null;
+  } catch(e){ return null; }
+}
+function sauverLocal(){
+  try {
+    var d = etatCourant();
+    d.docId = doc.id; d.numero = doc.numero; d.statut = doc.statut;
+    d.emisLe = doc.emisLe; d.envois = doc.envois; d.majLe = doc.majLe; d.aSync = syncEnAttente;
+    d.majServeur = doc.majServeur || null;
     localStorage.setItem(CLE_FORM, JSON.stringify(d));
   } catch(e){}
 }
-function chargerForm(){
-  try {
-    var brut = localStorage.getItem(CLE_FORM) || localStorage.getItem(CLE_FORM_PRECEDENTE);
-    if (!brut) return;
-    var d = JSON.parse(brut) || {};
-    var ch = d.champs || {};
-    Object.keys(RENOMMES).forEach(function(ancien){
-      if (typeof ch[ancien] === "string" && ch[RENOMMES[ancien]] === undefined) ch[RENOMMES[ancien]] = ch[ancien];
-    });
-    if (ch.nfcPu === "35") delete ch.nfcPu;   /* ancien prix par défaut des plaques NFC */
-    CHAMPS.forEach(function(id){ if (typeof ch[id] === "string") $(id).value = ch[id]; });
-    if (d.formule && FORMULES[d.formule]) formule = d.formule;
-    if (d.produit && PRODUITS[d.produit]) produit = d.produit;
-    if (d.docType && PRODUITS[produit].docs.indexOf(d.docType) >= 0) docType = d.docType;
-    if (Array.isArray(d.lignes))    lignesPar.site = d.lignes.map(normLigne);
-    if (Array.isArray(d.lignesNfc)) lignesPar.nfc  = d.lignesNfc.map(normLigne);
-    lignes = lignesPar[produit];
-    if (typeof d.avecAbo === "boolean") $("avecAbo").checked = d.avecAbo;
-    if (typeof d.avecCGV === "boolean") $("avecCGV").checked = d.avecCGV;
-  } catch(e){}   /* stockage illisible : valeurs par défaut */
+/* Document lu sur le serveur (ligne de la table documents) -> écran. */
+function ouvrirDepuisServeur(row, dupliquer){
+  reinitialiser(false);
+  appliquerEtat(row.etat || {});
+  if (dupliquer) {
+    $("date").value = fmtDate(new Date()); $("validite").value = ""; $("echeance").value = "";
+  } else {
+    doc = { id:row.id, numero:row.numero || null, statut:row.statut || "brouillon", emisLe:row.emis_le || null,
+            envois:Array.isArray(row.envois) ? row.envois : [], majLe:Date.parse(row.maj_le) || Date.now(),
+            majServeur:row.maj_le || null };
+  }
+  dernierEnregistre = dupliquer ? "" : signature();
+  rafraichirTout();
+  sauverLocal();
 }
 
-/* ---------- CGV : modèle dans cgv.js, copie éditable en local ---------- */
+/* ---------- Enregistrement automatique en ligne ---------- */
+var dernierEnregistre = "";      /* contenu déjà enregistré (évite les écritures inutiles) */
+var minuteurSync = null, syncEnCours = null, syncEnAttente = false;
+function signature(){ return JSON.stringify(etatCourant()) + "|" + docType + "|" + doc.id; }
+function factureFigee(){ return !!doc.numero && estFacture(); }
+
+function sauverForm(){
+  var sig = signature();
+  if (sig !== dernierEnregistre) {
+    doc.majLe = Date.now();
+    syncEnAttente = true;
+    clearTimeout(minuteurSync);
+    minuteurSync = setTimeout(syncServeur, 1200);
+    majSync();
+  }
+  sauverLocal();
+}
+function syncServeur(){
+  clearTimeout(minuteurSync); minuteurSync = null;
+  if (syncEnCours) return syncEnCours.then(function(){ return syncEnAttente ? syncServeur() : true; });
+  if (!syncEnAttente || !modele) return Promise.resolve(true);
+  if (factureFigee()) { syncEnAttente = false; majSync(); return Promise.resolve(true); }   /* une facture émise ne change plus */
+  var sig = signature(), c = modele.calc;
+  syncEnAttente = false;
+  majSync("enCours");
+  syncEnCours = api("PUT", "/api/documents?id=" + doc.id, {
+    type:docType, produit:produit, etat:etatCourant(), client:val("cNom"),
+    objet:val("objet") || $("objet").placeholder, date:val("date"), ht:c.ht, ttc:c.ttc
+  }).then(function(r){
+    dernierEnregistre = sig;
+    if (r && r.maj_le) doc.majServeur = r.maj_le;
+    sauverLocal();
+    if (r && r.numero && !doc.numero) { doc.numero = r.numero; doc.statut = "emis"; majEtatDoc(); }
+    majSync();
+    return true;
+  }, function(e){
+    syncEnAttente = true;
+    majSync("ko", e);
+    return false;
+  }).then(function(ok){ syncEnCours = null; return ok; });
+  return syncEnCours;
+}
+window.addEventListener("online", function(){ if (syncEnAttente) syncServeur(); });
+
+function majSync(etat, e){
+  var el = $("sync");
+  el.classList.toggle("ko", etat === "ko");
+  if (etat === "ko") el.textContent = e && e.code === "RESEAU" ? "Hors ligne : enregistré sur cet appareil" : ("Non enregistré : " + (e && e.message || "erreur"));
+  else if (etat === "enCours") el.textContent = "Enregistrement…";
+  else if (factureFigee()) el.textContent = "Facture émise : non modifiable";
+  else if (syncEnAttente) el.textContent = "Modifié";
+  else el.textContent = dernierEnregistre ? "Enregistré en ligne ✓" : "";
+}
+
+function majEtatDoc(){
+  var p = DOCS[docType].prefix + "-" + anneeDoc() + "-…";
+  $("numero").value = doc.numero || "";
+  $("numero").placeholder = p + " (à l'émission)";
+  $("numDoc").textContent = doc.numero || p;
+  var b = $("badgeStatut");
+  b.textContent = doc.numero ? "Émis" : "Brouillon";
+  b.className = "badge " + (doc.numero ? "emis" : "brouillon");
+  var env = $("envoisDoc");
+  if (doc.envois && doc.envois.length) {
+    var dernier = doc.envois[doc.envois.length - 1];
+    env.hidden = false;
+    env.textContent = "Envoyé " + (doc.envois.length > 1 ? doc.envois.length + " fois, dernier envoi " : "")
+      + "à " + dernier.a + " le " + new Date(dernier.le).toLocaleString("fr-FR", { dateStyle:"short", timeStyle:"short" }) + ".";
+  } else env.hidden = true;
+  majSync();
+}
+function anneeDoc(){
+  var d = lireDate($("date").value);
+  return (d || new Date()).getFullYear();
+}
+
+/* ---------- CGV : modèle dans cgv.js, version personnalisée partagée en ligne ---------- */
 var MODELE_CGV = (window.CGV_ORTZIA && window.CGV_ORTZIA.articles) || [];
 function copieModele(){ return MODELE_CGV.map(function(a){ return [a[0], a[1]]; }); }
+function normCGV(d){ return d.map(function(a){ return [String(a[0]||""), String(a[1]||"")]; }); }
+var cgvPerso = false;
 function chargerCGV(){
   try {
     var d = JSON.parse(localStorage.getItem(CLE_CGV) || "null");
-    if (Array.isArray(d) && d.length) return d.map(function(a){ return [String(a[0]||""), String(a[1]||"")]; });
+    if (Array.isArray(d) && d.length) { cgvPerso = true; return normCGV(d); }
   } catch(e){}
   return copieModele();
 }
-function personnalisees(){ try { return !!localStorage.getItem(CLE_CGV); } catch(e){ return false; } }
+function personnalisees(){ return cgvPerso; }
+var minuteurCGV = null;
 function sauverCGV(){
+  cgvPerso = true;
   try { localStorage.setItem(CLE_CGV, JSON.stringify(CGV)); } catch(e){}
   majEtatCGV();
+  clearTimeout(minuteurCGV);
+  minuteurCGV = setTimeout(function(){
+    api("PUT", "/api/cgv", { cgv:CGV }).then(majEtatCGV, function(e){
+      $("cgvEtat").innerHTML = "<b>CGV non enregistrées en ligne</b> : " + esc(e.message);
+    });
+  }, 1000);
+}
+function chargerCGVServeur(){
+  return api("GET", "/api/cgv").then(function(r){
+    if (r && Array.isArray(r.cgv) && r.cgv.length) {
+      CGV = normCGV(r.cgv); cgvPerso = true;
+      try { localStorage.setItem(CLE_CGV, JSON.stringify(CGV)); } catch(e){}
+    } else {
+      CGV = copieModele(); cgvPerso = false;
+      try { localStorage.removeItem(CLE_CGV); } catch(e){}
+    }
+    majEtatCGV(); planifierPagination();
+  }, function(){});
 }
 var CGV = chargerCGV();
 
@@ -588,10 +974,26 @@ function validiteAuto(){
 $("date").value = fmtDate(new Date());
 
 /* ---------- Éditeur : onglets, formules, lignes ---------- */
-function changerDoc(k){
+/* Un document émis garde son type et son numéro : en changer crée un
+   nouveau brouillon qui reprend le contenu, avec la référence du document
+   d'origine (devis -> bon de commande -> facture d'acompte…). */
+function deriverDocument(k){
+  var origine = doc.numero;
+  if (!confirm(DOCS[docType].label + " " + origine + " est émis : il ne change plus de type.\n\n"
+             + "Créer un nouveau document « " + DOCS[k].label + " » à partir de celui-ci (référence " + origine + ") ?")) return false;
+  doc = { id:nouvelId(), numero:null, statut:"brouillon", emisLe:null, envois:[], majLe:0 };
+  dernierEnregistre = "";
+  $("refDevis").value = origine;
+  $("date").value = fmtDate(new Date());
+  $("validite").value = ""; $("echeance").value = "";
   docType = k;
-  var n = $("numero").value.replace(/^[A-Z]+-/, "");
-  $("numero").value = DOCS[k].prefix + "-" + n;
+  return true;
+}
+function changerDoc(k){
+  if (k === docType) return true;
+  if (doc.numero) return deriverDocument(k);
+  docType = k;
+  return true;
 }
 function renderDocTabs(){
   var box = $("docTabs"); box.innerHTML = "";
@@ -599,7 +1001,7 @@ function renderDocTabs(){
     var b = document.createElement("button");
     b.className = "docTab" + (docType===k ? " active" : "");
     b.textContent = DOCS[k].label;
-    b.onclick = function(){ changerDoc(k); renderDocTabs(); render(); };
+    b.onclick = function(){ if (changerDoc(k)) { renderDocTabs(); render(); majEtatDoc(); } };
     box.appendChild(b);
   });
   $("factWarn").style.display = estFacture() ? "block" : "none";
@@ -612,17 +1014,45 @@ function renderProduitTabs(){
     var b = document.createElement("button");
     b.className = "docTab" + (produit===k ? " active" : "");
     b.textContent = PRODUITS[k].label;
-    b.onclick = function(){
-      if (produit === k) return;
-      produit = k;
-      lignes = lignesPar[k];
-      if (PRODUITS[k].docs.indexOf(docType) < 0) changerDoc("devis");
-      $("delai").value = PRODUITS[k].delai;
-      appliquerProduit(); renderDocTabs(); renderLignes(); render();
-    };
+    b.onclick = function(){ choisirProduit(k); };
     box.appendChild(b);
   });
 }
+function choisirProduit(k){
+  if (produit === k) return true;
+  if (doc.numero && !deriverDocument("devis")) return false;
+  produit = k;
+  lignes = lignesPar[k];
+  if (PRODUITS[k].docs.indexOf(docType) < 0) docType = "devis";
+  $("delai").value = PRODUITS[k].delai;
+  appliquerProduit(); renderDocTabs(); renderLignes(); render(); majEtatDoc();
+  return true;
+}
+/* « Plaque NFC avis Google — 40 € TTC » en un tap : devis plaques NFC
+   prérempli, curseur sur la quantité. */
+$("presetNfc").addEventListener("click", function(){
+  if (doc.numero) {
+    if (!confirm("Le document affiché est émis (" + doc.numero + ").\n\nCommencer un nouveau devis « Plaque NFC avis Google » ?")) return;
+    nouveauDocument(true);
+  }
+  if (!choisirProduit("nfc")) return;
+  if (docType !== "devis" && !changerDoc("devis")) return;
+  $("nfcLabel").value = PRESET_NFC.label;
+  $("nfcDetail").value = PRESET_NFC.detail;
+  $("nfcTtc").value = String(PRESET_NFC.ttc);
+  if (!(Number($("nfcQte").value) >= 1)) $("nfcQte").value = "1";
+  renderDocTabs(); render(); majEtatDoc();
+  $("cardNfc").scrollIntoView({ behavior:"smooth", block:"center" });
+  $("nfcQte").focus({ preventScroll:true });
+});
+function pasQte(delta){
+  var q = Math.max(1, Math.round(Number($("nfcQte").value) || 0) + delta);
+  $("nfcQte").value = String(q);
+  render();
+}
+$("nfcMoins").addEventListener("click", function(){ pasQte(-1); });
+$("nfcPlus").addEventListener("click", function(){ pasQte(1); });
+
 /* Affiche les champs propres au produit choisi. */
 function appliquerProduit(){
   var nfc = produit === "nfc";
@@ -721,20 +1151,25 @@ function render(){
                        : nfc ? "Les CGV de cgv.js portent sur la création de site, pas sur les plaques NFC." : "";
 
   /* --- Lignes et montants --- */
+  /* Plaques NFC : prix fixé TTC ; le PU HT garde toute sa précision (40 / 1,2)
+     et seuls les totaux sont arrondis, d'où 40,00 € TTC exacts par plaque. */
+  var nfcTtc = Number($("nfcTtc").value) || 0;
   var principale = nfc
-    ? { label:"Plaque NFC", detail:val("nfcDetail"), qte:$("nfcQte").value, pu:$("nfcPu").value }
+    ? { label:val("nfcLabel") || "Plaque NFC", detail:val("nfcDetail"), qte:$("nfcQte").value, pu:nfcTtc / (1 + TVA) }
     : { label:"Création du site — formule " + f.label, detail:f.desc, qte:1, pu:prixCrea };
+  $("nfcHt").textContent = "Soit " + euro(nfcTtc / (1 + TVA)) + " HT l'unité · " + euro(cent((Number($("nfcQte").value)||0) * nfcTtc)) + " TTC au total";
   var presta = [principale].concat(lignes);
-  var ht = presta.reduce(function(s,l){ return s + (Number(l.qte)||0)*(Number(l.pu)||0); }, 0);
-  var tva = ht*TVA, ttc = ht + tva;
-  var acHT = ht*acPct/100, acTTC = acHT*(1+TVA);
-  var soldeHT = ht - acHT, soldeTTC = soldeHT*(1+TVA);
+  /* Montants au centime : total de ligne, puis HT, TVA et TTC = HT + TVA. */
+  var ht = cent(presta.reduce(function(s,l){ return s + cent((Number(l.qte)||0)*(Number(l.pu)||0)); }, 0));
+  var tva = cent(ht*TVA), ttc = cent(ht + tva);
+  var acHT = cent(ht*acPct/100), acTVA = cent(acHT*TVA), acTTC = cent(acHT + acTVA);
+  var soldeHT = cent(ht - acHT), soldeTVA = cent(soldeHT*TVA), soldeTTC = cent(soldeHT + soldeTVA);
 
   function ligneHTML(l, cls){
     var q = Number(l.qte)||0, pu = Number(l.pu)||0;
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="g"><div class="dTitre">' + (esc(l.label) || "—") + '</div>'
          + (l.detail ? '<div class="dDetail">' + esc(l.detail) + '</div>' : '')
-         + '</td><td class="c">' + qteTxt(q) + '</td><td>' + nb(pu) + '</td><td class="c">' + Math.round(TVA*100) + ' %</td><td>' + nb(q*pu) + '</td></tr>';
+         + '</td><td class="c">' + qteTxt(q) + '</td><td>' + nb(pu) + '</td><td class="c">' + Math.round(TVA*100) + ' %</td><td>' + nb(cent(q*pu)) + '</td></tr>';
   }
 
   var rangs, totaux;
@@ -743,12 +1178,12 @@ function render(){
                          detail:"Sur un total création de " + euro(ht) + " HT" + (ref ? " — devis " + ref : ""),
                          qte:1, pu:acHT })];
     totaux = [["Total création HT", euro(ht), "doux"], ["Acompte " + acPct + " % HT", euro(acHT)],
-              ["TVA 20 %", euro(acHT*TVA)], ["Net à payer TTC", euro(acTTC), "ttc"]];
+              ["TVA 20 %", euro(acTVA)], ["Net à payer TTC", euro(acTTC), "ttc"]];
   } else if (docType === "factSolde") {
     rangs = presta.map(function(l){ return ligneHTML(l); });
     rangs.push(ligneHTML({ label:"Acompte déjà facturé (" + acPct + " %)",
                            detail:"Facture d'acompte" + (ref ? " — réf. " + ref : ""), qte:1, pu:-acHT }, "deduc"));
-    totaux = [["Total HT", euro(soldeHT)], ["TVA 20 %", euro(soldeHT*TVA)], ["Net à payer TTC", euro(soldeTTC), "ttc"]];
+    totaux = [["Total HT", euro(soldeHT)], ["TVA 20 %", euro(soldeTVA)], ["Net à payer TTC", euro(soldeTTC), "ttc"]];
   } else if (docType === "facture") {
     rangs = presta.map(function(l){ return ligneHTML(l); });
     totaux = [["Total HT", euro(ht)], ["TVA 20 %", euro(tva)], ["Net à payer TTC", euro(ttc), "ttc"]];
@@ -811,7 +1246,7 @@ function render(){
            + (mail ? " · " + esc(mail) : "") + (web ? " · " + esc(web) : "");
 
   /* --- En-tête --- */
-  var num = val("numero"), date = val("date");
+  var num = doc.numero || (DOCS[docType].prefix + "-" + anneeDoc() + "-…"), date = val("date");
   var meta2;
   if (docType === "devis") meta2 = "Valable jusqu'au " + esc(val("validite") || validiteAuto() || "…");
   else if (docType === "bon") meta2 = ref ? "Réf. devis " + esc(ref) : "";
@@ -852,9 +1287,11 @@ function render(){
   modele = {
     titre: DOCS[docType].titre, sous: PRODUITS[produit].sous, num:num, date:date, meta2:meta2,
     blocs: blocs, pied: pied, cgv: avecCGV,
-    calc: { presta:presta, ht:ht, ttc:ttc, acPct:acPct, avecAbo:avecAbo, mens:mens, delai:delai, nfc:nfc }
+    calc: { presta:presta, ht:ht, ttc:ttc, acPct:acPct, avecAbo:avecAbo, mens:mens, delai:delai, nfc:nfc,
+            aPayer: docType === "factAc" ? acTTC : docType === "factSolde" ? soldeTTC : ttc }
   };
 
+  if (!doc.numero) majEtatDoc();   /* préfixe et année du futur numéro */
   sauverForm();
   majConformite();
   planifierPagination();
@@ -1075,7 +1512,7 @@ $("avecCGV").addEventListener("change", render);
 /* ---------- CGV : tiroir d'édition ---------- */
 function majEtatCGV(){
   $("cgvEtat").innerHTML = CGV.length + " article" + (CGV.length > 1 ? "s" : "")
-    + " — " + (personnalisees() ? "<b>modifiées sur cet ordinateur</b>" : "modèle cgv.js");
+    + " — " + (personnalisees() ? "<b>personnalisées</b>, partagées entre vos appareils" : "modèle cgv.js");
 }
 
 /* Le tiroir n'est redessiné que sur un changement de structure : pendant la
@@ -1143,10 +1580,13 @@ $("renumArt").addEventListener("click", function(){
 });
 
 $("resetArt").addEventListener("click", function(){
-  if (!confirm("Rétablir les CGV du modèle (cgv.js) ? Vos modifications seront perdues.")) return;
-  try { localStorage.removeItem(CLE_CGV); } catch(e){}
-  CGV = copieModele();
-  renderEditeurCGV(); majEtatCGV(); planifierPagination();
+  if (!confirm("Rétablir les CGV du modèle (cgv.js) ? Vos modifications seront perdues, sur tous vos appareils.")) return;
+  clearTimeout(minuteurCGV);
+  api("DELETE", "/api/cgv").then(function(){
+    try { localStorage.removeItem(CLE_CGV); } catch(e){}
+    CGV = copieModele(); cgvPerso = false;
+    renderEditeurCGV(); majEtatCGV(); planifierPagination();
+  }, function(e){ alert("Impossible de rétablir le modèle : " + e.message); });
 });
 
 $("ouvrirCGV").addEventListener("click", function(){
@@ -1158,30 +1598,27 @@ $("fermerCGV").addEventListener("click", fermerTiroir);
 $("cgvDrawer").addEventListener("mousedown", function(e){
   if (e.target === $("cgvDrawer")) fermerTiroir();   /* clic hors du panneau */
 });
-document.addEventListener("keydown", function(e){ if (e.key === "Escape") fermerTiroir(); });
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  fermerTiroir(); fermerDocs(); if (!envoiEnCours) fermerModal();
+});
 
 /* =====================================================================
    CONTRÔLE DE CONFORMITÉ
    Vérifié en continu (carte « Contrôle de conformité ») et à chaque
    émission : export PDF, bouton Imprimer, Ctrl+P. Un point « bloquant »
    empêche l'émission ; un « avertissement » demande confirmation.
-   Les factures exportées sont inscrites dans un registre local pour
-   surveiller la numérotation (continuité, doublons, chronologie).
+   La numérotation est attribuée par le serveur (continue, sans doublon) ;
+   le registre des factures émises, lu en ligne, sert à vérifier qu'une
+   facture émise n'est pas modifiée et que les dates restent chronologiques.
    ===================================================================== */
-var CLE_REGISTRE = "ortzia.registre.v1";
-
-function lireRegistre(){
-  try { var r = JSON.parse(localStorage.getItem(CLE_REGISTRE) || "[]"); return Array.isArray(r) ? r : []; }
-  catch(e){ return []; }
-}
-function inscrireRegistre(){
-  if (!estFacture() || !modele) return;
-  try {
-    var r = lireRegistre(), num = val("numero");
-    if (r.some(function(e){ return e.num === num; })) return;   /* réexport : on garde la 1re émission */
-    r.push({ num:num, type:docType, date:val("date"), ttc:Math.round(modele.calc.ttc*100)/100, le:new Date().toISOString() });
-    localStorage.setItem(CLE_REGISTRE, JSON.stringify(r));
-  } catch(e){}
+var REGISTRE = [];
+function lireRegistre(){ return REGISTRE; }
+function chargerRegistre(){
+  return api("GET", "/api/registre").then(function(r){
+    REGISTRE = Array.isArray(r) ? r : [];
+    if (modele) majConformite();
+  }, function(){});
 }
 
 function chiffres(s){ return String(s || "").replace(/[\s.\-]/g, ""); }
@@ -1214,14 +1651,13 @@ function verifierConformite(){
   var B = [], A = [];
   if (!modele) return { bloquants:B, avertissements:A };
   var c = modele.calc, facture = estFacture(), devis = !facture;
-  var num = val("numero"), d = lireDate(val("date"));
+  var num = doc.numero || "", d = lireDate(val("date"));
   var siret = chiffres(val("siret")), tvaEm = chiffres(val("tvaEm")).toUpperCase();
   var cSiren = chiffres(val("cSiren")), cTva = chiffres(val("cTva")).toUpperCase();
   var adrClient = val("cAdr") && val("cCp");
 
   /* --- Identification du document --- */
-  if (!num) B.push("Numéro du document manquant.");
-  else if (num.indexOf(DOCS[docType].prefix + "-") !== 0)
+  if (num && num.indexOf(DOCS[docType].prefix + "-") !== 0)
     B.push("Le numéro « " + num + " » ne correspond pas au type de document (préfixe attendu : " + DOCS[docType].prefix + "-).");
   if (!d) B.push("Date du document manquante ou illisible (format jj/mm/aaaa).");
 
@@ -1271,30 +1707,20 @@ function verifierConformite(){
     if ((docType === "factAc" || docType === "factSolde") && !val("refDevis"))
       A.push("Référence du devis / de la facture d'acompte manquante.");
 
-    /* Numérotation : continue, unique et chronologique par série (préfixe + année). */
+    /* Numérotation : attribuée par le serveur. On vérifie qu'une facture déjà
+       émise n'a pas changé de montant, et la chronologie de la série. */
     var reg = lireRegistre(), deja = null;
-    reg.forEach(function(e){ if (e.num === num) deja = e; });
-    if (deja) {
-      if (Math.abs((deja.ttc || 0) - Math.round(c.ttc*100)/100) > 0.004)
-        B.push("La facture " + num + " a déjà été émise le " + fmtDate(new Date(deja.le)) + " pour " + euro(deja.ttc)
-             + " TTC. Une facture émise ne se modifie pas : émettre un avoir puis une nouvelle facture.");
-      else A.push("La facture " + num + " a déjà été émise le " + fmtDate(new Date(deja.le)) + " : ceci en sera une copie.");
-    } else {
-      var m = /^([A-Z]+-\d{4}-)(\d+)$/.exec(num);
-      if (!m) A.push("Format de numéro conseillé pour une facture : " + DOCS[docType].prefix + "-AAAA-001 (série continue).");
-      else {
-        var maxN = 0, derniere = null;
-        reg.forEach(function(e){
-          var k = /^([A-Z]+-\d{4}-)(\d+)$/.exec(e.num || "");
-          if (k && k[1] === m[1] && Number(k[2]) > maxN) { maxN = Number(k[2]); derniere = e; }
-        });
-        if (maxN && Number(m[2]) !== maxN + 1)
-          A.push("Numérotation discontinue : dernière facture émise " + derniere.num + ", numéro attendu "
-               + m[1] + String(maxN + 1).padStart(m[2].length, "0") + ".");
-        var dd = derniere && lireDate(derniere.date);
-        if (dd && d && d < dd) A.push("Date antérieure à celle de la facture précédente (" + derniere.num + " du " + derniere.date + ").");
-      }
-    }
+    if (num) reg.forEach(function(e){ if (e.num === num) deja = e; });
+    if (deja && deja.ttc != null && Math.abs(Number(deja.ttc) - c.ttc) > 0.004)
+      B.push("La facture " + num + " a déjà été émise le " + fmtDate(new Date(deja.le)) + " pour " + euro(deja.ttc)
+           + " TTC. Une facture émise ne se modifie pas : émettre un avoir puis une nouvelle facture.");
+    var serie = DOCS[docType].prefix + "-" + anneeDoc() + "-", derniere = null;
+    reg.forEach(function(e){
+      if (e.num !== num && String(e.num || "").indexOf(serie) === 0 && (!doc.emisLe || e.le < doc.emisLe)
+          && (!derniere || e.le > derniere.le)) derniere = e;
+    });
+    var dd = derniere && lireDate(derniere.date);
+    if (dd && d && d < dd) A.push("Date antérieure à celle de la facture précédente (" + derniere.num + " du " + derniere.date + ").");
   }
   return { bloquants:B, avertissements:A };
 }
@@ -1308,11 +1734,13 @@ function majConformite(){
   return r;
 }
 
-/* Passage obligé de toute émission. */
+/* Passage obligé de toute émission : contrôle de conformité, puis numéro
+   définitif attribué par le serveur (ou repris s'il existe déjà). */
 function emettre(action){
   render();
   var r = verifierConformite();
   if (r.bloquants.length) {
+    document.body.classList.remove("vueApercu"); $("basculerVue").textContent = "Aperçu";
     $("confCard").classList.add("alerte");
     $("confCard").scrollIntoView({ behavior:"smooth", block:"center" });
     alert("Émission bloquée : document non conforme.\n\n• " + r.bloquants.join("\n• "));
@@ -1320,22 +1748,78 @@ function emettre(action){
   }
   if (r.avertissements.length &&
       !confirm("Points à vérifier avant émission :\n\n• " + r.avertissements.join("\n• ") + "\n\nÉmettre quand même ?")) return;
-  action();
+  attribuerNumero().then(function(ok){
+    if (!ok) return;
+    render(); paginer();
+    action();
+  });
+}
+
+function attribuerNumero(){
+  var c = modele.calc;
+  voile(true, doc.numero ? "Enregistrement…" : "Attribution du numéro…");
+  return api("POST", "/api/emettre", {
+    id:doc.id, type:docType, produit:produit, etat:etatCourant(), client:val("cNom"),
+    objet:val("objet") || $("objet").placeholder, date:val("date"), ht:c.ht, ttc:c.ttc
+  }).then(function(r){
+    doc.numero = r.numero; doc.statut = "emis"; doc.emisLe = r.emis_le;
+    clearTimeout(minuteurSync); syncEnAttente = false;
+    dernierEnregistre = signature();
+    sauverLocal(); majEtatDoc();
+    if (estFacture()) chargerRegistre();
+    voile(false);
+    return true;
+  }, function(e){
+    voile(false);
+    alert(e.code === "RESEAU"
+      ? "Pas de connexion internet : le numéro définitif ne peut pas être attribué.\n\nVotre saisie est conservée sur cet appareil. Réessayez une fois connecté."
+      : "Émission impossible : " + e.message);
+    return false;
+  });
+}
+
+/* ---------- Voile et fenêtre ---------- */
+function voile(on, texte){
+  if (texte) $("voileTexte").textContent = texte;
+  $("voile").classList.toggle("on", !!on);
+}
+var envoiEnCours = false;
+function ouvrirModal(titre, html){
+  $("modalTitre").textContent = titre;
+  $("modalCorps").innerHTML = html;
+  $("modal").classList.add("open");
+}
+function fermerModal(){ $("modal").classList.remove("open"); }
+$("fermerModal").addEventListener("click", function(){ if (!envoiEnCours) fermerModal(); });
+$("modal").addEventListener("mousedown", function(e){ if (e.target === $("modal") && !envoiEnCours) fermerModal(); });
+
+/* Écran de confirmation (ok) ou d'erreur (ko), avec boutons [libellé, action]. */
+function montrerResultat(ok, titre, texteHTML, detailHTML, boutons){
+  ouvrirModal(ok ? "C'est fait" : "Un problème est survenu",
+    '<div class="resultat ' + (ok ? "ok" : "ko") + '"><div class="ico" aria-hidden="true">' + (ok ? "✓" : "!") + '</div>'
+    + '<h3>' + esc(titre) + '</h3><p>' + texteHTML + '</p>' + (detailHTML ? '<p class="detail">' + detailHTML + '</p>' : '')
+    + (boutons || [["Fermer", fermerModal]]).map(function(b, i){
+        return '<button class="btn ' + (i === 0 ? "btnMain" : "btnLight") + '" data-i="' + i + '">' + esc(b[0]) + '</button>';
+      }).join("") + '</div>');
+  Array.prototype.forEach.call($("modalCorps").querySelectorAll("button[data-i]"), function(el){
+    el.onclick = (boutons || [["Fermer", fermerModal]])[Number(el.getAttribute("data-i"))][1];
+  });
 }
 
 /* =====================================================================
-   EXPORT PDF
+   PDF
    Chaque page de l'aperçu (déjà au format A4) est rendue dans un canvas
-   à ~300 dpi et posée sur une page A4 du PDF : une page d'aperçu = une
-   page de PDF, sans aucun découpage.
+   et posée sur une page A4 du PDF : une page d'aperçu = une page de PDF,
+   sans aucun découpage. Bibliothèques servies par le site (/vendor).
    ===================================================================== */
-var CDN_H2C   = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-var CDN_JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+var LIB_H2C   = "/vendor/html2canvas.min.js";
+var LIB_JSPDF = "/vendor/jspdf.umd.min.js";
 var A4_L = 210, A4_H = 297;   /* mm */
 var DPI  = 3;                 /* 210 mm à 3x ≈ 300 dpi */
+var PDF_MAIL_MAX = 4000000;   /* octets : limite d'envoi des fonctions Vercel (4,5 Mo) */
 
 function nomFichier(){
-  var t = DOCS[docType].label + " " + ($("numero").value || "");
+  var t = DOCS[docType].label + " " + (doc.numero || "brouillon");
   return t.trim().replace(/[^0-9A-Za-zÀ-ÿ]+/g, "-").replace(/^-+|-+$/g, "");
 }
 function chargerScript(src){
@@ -1343,61 +1827,184 @@ function chargerScript(src){
     var b = document.createElement("script");
     b.src = src;
     b.onload = function(){ ok(); };
-    b.onerror = function(){ ko(new Error("script indisponible : " + src)); };
+    b.onerror = function(){ ko(new Error("bibliothèque PDF indisponible (" + src + ")")); };
     document.head.appendChild(b);
   });
 }
 function outilsPDF(){
   var p = Promise.resolve();
-  if (!window.html2canvas)                   p = p.then(function(){ return chargerScript(CDN_H2C); });
-  if (!(window.jspdf && window.jspdf.jsPDF)) p = p.then(function(){ return chargerScript(CDN_JSPDF); });
+  if (!window.html2canvas)                   p = p.then(function(){ return chargerScript(LIB_H2C); });
+  if (!(window.jspdf && window.jspdf.jsPDF)) p = p.then(function(){ return chargerScript(LIB_JSPDF); });
   return p;
 }
 function image(){ return new Promise(function(ok){ requestAnimationFrame(function(){ requestAnimationFrame(ok); }); }); }
 
-function exporterPDF(){
-  var btn = $("exportPDF"), note = $("pdfNote");
-  var libelle = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = "Génération du PDF…";
+/* -> Promise<Blob>. echelle 3 ≈ 300 dpi (export) ; plus bas pour l'email. */
+function genererPDF(opts){
+  opts = opts || {};
+  var echelle = opts.echelle || DPI, qualite = opts.qualite || 0.95;
+  var y = window.scrollY;
+  voile(true, opts.texte || "Génération du PDF…");
   document.body.classList.add("enCapture");
-
   function nettoyer(){
     document.body.classList.remove("enCapture");
+    window.scrollTo(0, y);
     ajusterEchelle();
-    btn.disabled = false;
-    btn.textContent = libelle;
+    voile(false);
   }
-
   return outilsPDF().then(function(){ return document.fonts ? document.fonts.ready : null; })
-  .then(image).then(function(){
-    var pdf = new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+  .then(function(){ window.scrollTo(0, 0); return image(); }).then(function(){
+    var pdf = new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait", compress:true });
     var pages = Array.prototype.slice.call(document.querySelectorAll("#pages .page"));
     return pages.reduce(function(chaine, el, k){
       return chaine
-        .then(function(){ return window.html2canvas(el, { scale:DPI, backgroundColor:"#ffffff", useCORS:true, logging:false }); })
+        .then(function(){ return window.html2canvas(el, { scale:echelle, backgroundColor:"#ffffff", useCORS:true, logging:false }); })
         .then(function(canvas){
           if (k > 0) pdf.addPage();
-          pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, A4_L, A4_H);
+          pdf.addImage(canvas.toDataURL("image/jpeg", qualite), "JPEG", 0, 0, A4_L, A4_H);
+          canvas.width = canvas.height = 0;   /* libère la mémoire (iPhone) */
         });
     }, Promise.resolve()).then(function(){
-      pdf.save(nomFichier() + ".pdf");
+      pdf.setProperties({ title: DOCS[docType].titre + " " + (doc.numero || ""), author: ENTREPRISE.nom, creator: "Générateur Ortzia" });
+      var blob = pdf.output("blob");
       nettoyer();
-      return true;
+      return blob;
     });
-  }).catch(function(e){
-    nettoyer();
-    /* Hors ligne, ou page ouverte en file:// (canvas souillé) : reste l'impression. */
-    note.innerHTML = "<b>Export PDF indisponible ici.</b> Utilisez « Imprimer » "
-                   + "puis « Enregistrer en PDF ». (" + esc(e && e.message || "erreur") + ")";
-    return null;
-  });
+  }).catch(function(e){ nettoyer(); throw e; });
 }
+function telecharger(blob, nom){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nom;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 60000);
+}
+function erreurPDF(e){
+  montrerResultat(false, "PDF non généré", esc(e && e.message || "erreur inconnue"),
+    "Vérifiez la connexion puis réessayez. Sur ordinateur, « Imprimer… » puis « Enregistrer en PDF » reste possible.");
+}
+
+/* --- Export PDF (téléchargement) --- */
 $("exportPDF").addEventListener("click", function(){
   emettre(function(){
-    exporterPDF().then(function(ok){ if (ok) { inscrireRegistre(); majConformite(); } });
+    genererPDF().then(function(blob){
+      telecharger(blob, nomFichier() + ".pdf");
+      $("pdfNote").textContent = "PDF " + doc.numero + " téléchargé.";
+    }, erreurPDF);
   });
 });
+
+/* --- Partager : menu de partage natif avec le PDF (Web Share API).
+   Safari exige un geste de l'utilisateur juste avant navigator.share :
+   le PDF est donc préparé d'abord, puis un second tap ouvre le partage. --- */
+function partager(){
+  emettre(function(){
+    genererPDF().then(function(blob){
+      var nom = nomFichier() + ".pdf";
+      var fichier = null;
+      try { fichier = new File([blob], nom, { type:"application/pdf" }); } catch(e){}
+      var possible = !!(fichier && navigator.canShare && navigator.canShare({ files:[fichier] }));
+      if (!possible) {
+        telecharger(blob, nom);
+        montrerResultat(true, "PDF téléchargé", "Le partage direct n'est pas disponible sur cet appareil : <b>" + esc(nom) + "</b> a été téléchargé.");
+        return;
+      }
+      ouvrirModal("Partager",
+        '<div class="fichierPdf"><span class="pdfIco">PDF</span><span>' + esc(nom) + '</span></div>'
+        + '<button class="btn btnMain" id="mPartager">Partager le PDF…</button>'
+        + '<button class="btnLight" id="mTelecharger" style="margin-top:8px">Télécharger</button>');
+      $("mPartager").onclick = function(){
+        navigator.share({ files:[fichier], title: DOCS[docType].titre + " " + doc.numero }).then(fermerModal, function(e){
+          if (e && e.name === "AbortError") return;                 /* partage annulé : on reste ici */
+          telecharger(blob, nom);
+          montrerResultat(true, "PDF téléchargé", "Le partage a échoué (" + esc(e && e.message || "") + ") : le PDF a été téléchargé à la place.");
+        });
+      };
+      $("mTelecharger").onclick = function(){ telecharger(blob, nom); fermerModal(); };
+    }, erreurPDF);
+  });
+}
+$("partager").addEventListener("click", partager);
+$("partagerM").addEventListener("click", partager);
+
+/* --- Envoyer par mail (Resend, via /api/envoyer) --- */
+function objetParDefaut(){ return DOCS[docType].titre + " " + doc.numero + " — Ortzia Digital"; }
+function messageParDefaut(){
+  var c = modele.calc, n = doc.numero, date = val("date"), ref = val("refDevis");
+  var montant = euro(c.aPayer) + " TTC";
+  var ech = val("echeance"), echTxt = lireDate(ech) ? "au plus tard le " + ech : (ech || "à réception");
+  var corps;
+  if (docType === "devis") {
+    corps = "Suite à notre échange, veuillez trouver ci-joint notre devis n° " + n + " du " + date + ", d'un montant de " + montant + ".\n\n"
+          + "Ce devis est valable jusqu'au " + (val("validite") || validiteAuto()) + ". Pour l'accepter, il vous suffit de nous le retourner signé "
+          + "avec la mention « Bon pour accord », ou de nous confirmer votre accord en répondant à ce message.";
+  } else if (docType === "bon") {
+    corps = "Veuillez trouver ci-joint le bon de commande n° " + n + ", d'un montant de " + montant + (ref ? ", établi d'après le devis " + ref : "") + ".\n\n"
+          + "Nous vous remercions de bien vouloir nous le retourner daté et signé.";
+  } else {
+    corps = "Veuillez trouver ci-joint notre " + DOCS[docType].label.toLowerCase() + " n° " + n + " du " + date + ", d'un montant de " + montant
+          + (ref ? " (réf. " + ref + ")" : "") + ".\n\n"
+          + "Le règlement est attendu " + echTxt + " par virement bancaire. Nous vous en remercions par avance.";
+  }
+  var signature = [SIGNATAIRE, "Ortzia Digital", [val("telEm"), val("webEm")].filter(Boolean).join(" · ")].filter(Boolean).join("\n");
+  return "Bonjour" + (val("cContact") ? " " + val("cContact") : "") + ",\n\n" + corps
+       + "\n\nNous restons à votre disposition pour toute question.\n\nBien cordialement,\n\n" + signature;
+}
+function formulaireEnvoi(v){
+  v = v || { a:val("cMail"), objet:objetParDefaut(), message:messageParDefaut() };
+  ouvrirModal("Envoyer par mail",
+      '<div class="fld"><label class="fl" for="mA">Destinataire</label><input id="mA" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" placeholder="client@exemple.fr" value="' + esc(v.a) + '"></div>'
+    + '<div class="fld"><label class="fl" for="mObjet">Objet</label><input id="mObjet" value="' + esc(v.objet) + '"></div>'
+    + '<div class="fld"><label class="fl" for="mMessage">Message</label><textarea id="mMessage">' + esc(v.message) + '</textarea></div>'
+    + '<p class="hint" style="text-align:left;margin:0 0 12px">Pièce jointe : <b>' + esc(nomFichier()) + '.pdf</b> · copie automatique à votre adresse.</p>'
+    + '<button class="btn btnMain" id="mEnvoyer">Envoyer</button>');
+  if (!v.a) $("mA").focus();
+  $("mEnvoyer").onclick = function(){
+    var w = { a:$("mA").value.trim(), objet:$("mObjet").value.trim(), message:$("mMessage").value };
+    if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(w.a)) { alert("Adresse email du destinataire invalide."); $("mA").focus(); return; }
+    if (!w.objet) { alert("L'objet du mail est vide."); $("mObjet").focus(); return; }
+    if (!w.message.trim()) { alert("Le message est vide."); $("mMessage").focus(); return; }
+    if (!val("cMail")) { $("cMail").value = w.a; render(); }   /* garde l'adresse sur le document */
+    envoyer(w, nouvelId());
+  };
+}
+function pdfPourMail(){
+  return genererPDF({ echelle:2, qualite:0.88, texte:"Préparation du PDF…" }).then(function(b){
+    if (b.size <= PDF_MAIL_MAX) return b;
+    return genererPDF({ echelle:1.6, qualite:0.75, texte:"Compression du PDF…" });
+  });
+}
+/* idEnvoi : clé d'idempotence ; « Réessayer » la réutilise, donc jamais de double envoi. */
+function envoyer(v, idEnvoi){
+  envoiEnCours = true;
+  pdfPourMail().then(function(blob){
+    if (blob.size > PDF_MAIL_MAX) throw new Error("PDF trop lourd pour l'envoi (" + (blob.size / 1e6).toFixed(1) + " Mo).");
+    voile(true, "Envoi en cours…");
+    var f = new FormData();
+    f.append("id", doc.id); f.append("a", v.a); f.append("objet", v.objet);
+    f.append("message", v.message); f.append("envoi", idEnvoi);
+    f.append("pdf", blob, nomFichier() + ".pdf");
+    return api("POST", "/api/envoyer", f);
+  }).then(function(r){
+    voile(false); envoiEnCours = false;
+    doc.envois = (doc.envois || []).concat([{ a:r.a, le:r.le }]);
+    sauverLocal(); majEtatDoc();
+    var heure = new Date(r.le).toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" });
+    montrerResultat(true, DOCS[docType].titre + " " + r.numero + " envoyé",
+      "à <b>" + esc(r.a) + "</b> à " + heure,
+      (r.cc ? "Copie à " + esc(r.cc) + ". " : "") + "Les réponses du client arriveront sur votre boîte."
+      + (r.simulation ? "<br><b>Simulation locale : aucun email réel n'est parti.</b>" : ""),
+      [["Terminé", fermerModal]]);
+  }, function(e){
+    voile(false); envoiEnCours = false;
+    montrerResultat(false, "Envoi impossible", esc(e.message),
+      "Rien n'a été envoyé en double. Le document garde son numéro " + esc(doc.numero) + " : vous pouvez réessayer.",
+      [["Réessayer", function(){ envoyer(v, idEnvoi); }], ["Modifier le message", function(){ formulaireEnvoi(v); }], ["Fermer", fermerModal]]);
+  });
+}
+function ouvrirEnvoi(){ emettre(function(){ formulaireEnvoi(); }); }
+$("envoyerMail").addEventListener("click", ouvrirEnvoi);
+$("envoyerMailM").addEventListener("click", ouvrirEnvoi);
 
 /* Impression : le bouton passe par le contrôle ; Ctrl+P aussi, via
    beforeprint (qui ne peut pas annuler : on imprime alors un avis à la
@@ -1406,47 +2013,197 @@ var impressionValidee = false;
 $("imprimer").addEventListener("click", function(){
   emettre(function(){
     impressionValidee = true;
-    inscrireRegistre();
     window.print();
   });
 });
 
-$("nouveauDoc").addEventListener("click", function(){
-  if (!confirm("Vider tous les champs et repartir d'un document vierge ?\n\nVos CGV ne sont pas touchées.")) return;
-  try { localStorage.removeItem(CLE_FORM); localStorage.removeItem(CLE_FORM_PRECEDENTE); } catch(e){}
-  location.reload();
+/* ---------- Téléphone : saisie ou aperçu ---------- */
+$("basculerVue").addEventListener("click", function(){
+  var ap = document.body.classList.toggle("vueApercu");
+  this.textContent = ap ? "Saisie" : "Aperçu";
+  window.scrollTo(0, 0);
+  ajusterEchelle();
 });
 
-/* ---------- Export des données locales ----------
-   Le localStorage est propre à chaque origine : ce fichier JSON permet de
-   reprendre registre des factures, CGV personnalisées et document en cours
-   dans la version en ligne (import unique). */
+/* ---------- Nouveau document, Mes documents ---------- */
+/* Avant de quitter le document courant : on termine son enregistrement. */
+function confirmerQuitter(){
+  if (!syncEnAttente) return Promise.resolve(true);
+  return syncServeur().then(function(ok){
+    return ok && !syncEnAttente ? true
+      : confirm("Ce document n'a pas pu être enregistré en ligne (pas de connexion ?).\n\nLe quitter quand même ? Ses dernières modifications seront perdues.");
+  });
+}
+function nouveauDocument(garderEmetteur){
+  reinitialiser(garderEmetteur);
+  syncEnAttente = false; clearTimeout(minuteurSync);
+  dernierEnregistre = signature();      /* rien n'est créé en ligne avant la première saisie */
+  document.body.classList.remove("vueApercu"); $("basculerVue").textContent = "Aperçu";
+  rafraichirTout();
+  sauverLocal();
+  window.scrollTo(0, 0);
+}
+$("nouveauDoc").addEventListener("click", function(){
+  confirmerQuitter().then(function(ok){ if (ok) nouveauDocument(true); });
+});
+
+function fermerDocs(){ $("docsDrawer").classList.remove("open"); }
+$("fermerDocs").addEventListener("click", fermerDocs);
+$("docsDrawer").addEventListener("mousedown", function(e){ if (e.target === $("docsDrawer")) fermerDocs(); });
+function ouvrirDocs(){
+  $("docsDrawer").classList.add("open");
+  $("docsListe").innerHTML = '<div class="vide">Chargement…</div>';
+  (syncEnAttente ? syncServeur() : Promise.resolve()).then(function(){ return api("GET", "/api/documents"); })
+    .then(afficherDocs, function(e){ $("docsListe").innerHTML = '<div class="vide">' + esc(e.message) + '</div>'; });
+}
+$("ouvrirDocs").addEventListener("click", ouvrirDocs);
+function afficherDocs(liste){
+  if (!liste || !liste.length) { $("docsListe").innerHTML = '<div class="vide">Aucun document enregistré pour l\'instant.</div>'; return; }
+  $("docsListe").innerHTML = liste.map(function(d){
+    var registreSeul = d.origine === "import" && d.numero;   /* facture reprise du registre : pas de contenu */
+    var quand = new Date(d.maj_le).toLocaleString("fr-FR", { dateStyle:"short", timeStyle:"short" });
+    return '<div class="docItem' + (d.id === doc.id ? " courant" : "") + '">'
+      + '<div class="l1"><span class="num">' + esc(d.numero || "Brouillon") + '</span>'
+      + '<span class="ttc">' + (d.total_ttc != null ? euro(d.total_ttc) + " TTC" : "") + '</span></div>'
+      + '<div class="l2">' + esc((DOCS[d.type] || {}).label || d.type) + " · " + esc(d.client || "client non renseigné") + '</div>'
+      + '<div class="l3">' + (registreSeul ? "Repris de l'ancien registre (sans contenu)" : "Modifié le " + esc(quand))
+      + (d.nb_envois ? " · envoyé" + (d.nb_envois > 1 ? " " + d.nb_envois + " fois" : "") : "") + '</div>'
+      + (registreSeul ? "" : '<div class="outils">'
+        + '<button class="miniBtn" data-act="ouvrir" data-id="' + esc(d.id) + '">' + (d.id === doc.id ? "Affiché" : "Ouvrir") + '</button>'
+        + '<button class="miniBtn" data-act="dupliquer" data-id="' + esc(d.id) + '">Dupliquer</button>'
+        + (d.numero ? "" : '<button class="miniBtn danger" data-act="supprimer" data-id="' + esc(d.id) + '">Supprimer</button>')
+        + '</div>')
+      + '</div>';
+  }).join("");
+}
+$("docsListe").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("button[data-act]") : null;
+  if (!b) return;
+  var id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
+  if (act === "ouvrir" && id === doc.id) { fermerDocs(); return; }
+  if (act === "supprimer") {
+    if (!confirm("Supprimer définitivement ce brouillon ?")) return;
+    api("DELETE", "/api/documents?id=" + id).then(function(){
+      if (id === doc.id) nouveauDocument(true);
+      ouvrirDocs();
+    }, function(err){ alert(err.message); });
+    return;
+  }
+  confirmerQuitter().then(function(ok){
+    if (!ok) return null;
+    return api("GET", "/api/documents?id=" + id).then(function(row){
+      ouvrirDepuisServeur(row, act === "dupliquer");
+      fermerDocs();
+      document.body.classList.remove("vueApercu"); $("basculerVue").textContent = "Aperçu";
+      window.scrollTo(0, 0);
+    });
+  }).catch(function(err){ alert("Ouverture impossible : " + err.message); });
+});
+
+/* Reprend la version en ligne du document courant si elle a changé ailleurs
+   (autre appareil), tant qu'il n'y a pas de modification locale en attente. */
+function rafraichirDepuisServeur(){
+  if (!doc.id) return Promise.resolve();
+  if (syncEnAttente) return syncServeur();
+  return api("GET", "/api/documents?id=" + doc.id).then(function(row){
+    if (!row || syncEnAttente || row.maj_le === doc.majServeur) return;
+    var occupe = $("modal").classList.contains("open") || $("docsDrawer").classList.contains("open")
+              || $("cgvDrawer").classList.contains("open") || document.body.classList.contains("enCapture")
+              || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName));
+    if (occupe || !row.etat) return;
+    ouvrirDepuisServeur(row, false);
+  }, function(){});
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") { rafraichirDepuisServeur(); chargerRegistre(); }
+});
+/* Premier lancement sur un appareil : on ouvre le dernier document modifié. */
+function ouvrirPlusRecent(){
+  return api("GET", "/api/documents").then(function(liste){
+    var d = (liste || []).filter(function(x){ return !(x.origine === "import" && x.numero); })[0];
+    if (!d || syncEnAttente) return;
+    return api("GET", "/api/documents?id=" + d.id).then(function(row){ if (!syncEnAttente) ouvrirDepuisServeur(row, false); });
+  }, function(){});
+}
+
+/* ---------- Export / import des données ----------
+   Export : sauvegarde JSON (registre des factures, CGV, document en cours).
+   Import : reprise, une fois, du fichier exporté depuis l'ancienne version
+   du générateur (localStorage du PC, propre à l'ancienne adresse). */
 $("exporterDonnees").addEventListener("click", function(){
   function lire(cle){ try { return JSON.parse(localStorage.getItem(cle) || "null"); } catch(e){ return null; } }
   var donnees = {
     format: "ortzia-export",
     version: 1,
     exporteLe: new Date().toISOString(),
-    registre: lireRegistre(),
+    /* En ligne : registre du serveur. Page ouverte à l'ancienne adresse (fichier
+       local, Live Server) : registre local de l'ancienne version. */
+    registre: lireRegistre().length ? lireRegistre() : (function(){ var r = lire("ortzia.registre.v1"); return Array.isArray(r) ? r : []; })(),
     cgv: personnalisees() ? CGV : null,          /* null = modèle de cgv.js */
     brouillon: lire(CLE_FORM) || lire(CLE_FORM_PRECEDENTE)
   };
   var blob = new Blob([JSON.stringify(donnees, null, 2)], { type:"application/json" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "ortzia-donnees-" + new Date().toISOString().slice(0, 10) + ".json";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  telecharger(blob, "ortzia-donnees-" + new Date().toISOString().slice(0, 10) + ".json");
   alert("Export terminé : " + donnees.registre.length + " facture(s) au registre, CGV "
         + (donnees.cgv ? "personnalisées" : "du modèle") + (donnees.brouillon ? ", document en cours inclus." : "."));
+});
+$("importerDonnees").addEventListener("click", function(){ $("fichierImport").click(); });
+$("fichierImport").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (!f) return;
+  f.text().then(function(t){
+    var d;
+    try { d = JSON.parse(t); } catch(e){ throw new Error("fichier illisible (JSON attendu)."); }
+    if (!d || d.format !== "ortzia-export") throw new Error("ce fichier n'est pas un export du générateur Ortzia.");
+    var nbFact = Array.isArray(d.registre) ? d.registre.length : 0;
+    if (!confirm("Importer « " + f.name + " » (exporté le " + new Date(d.exporteLe).toLocaleString("fr-FR") + ") :\n\n"
+               + "• " + nbFact + " facture(s) du registre\n"
+               + "• CGV : " + (d.cgv ? "personnalisées (remplacent les CGV en ligne)" : "modèle, inchangées") + "\n"
+               + "• Document en cours : " + (d.brouillon ? "repris comme nouveau brouillon" : "aucun") + "\n\n"
+               + "À faire une seule fois. Un numéro déjà présent n'est pas réimporté.")) return null;
+    voile(true, "Import en cours…");
+    return api("POST", "/api/import", d).then(function(r){
+      voile(false);
+      chargerCGVServeur(); chargerRegistre();
+      var msg = "Import terminé :\n\n• " + r.factures + " facture(s) ajoutée(s) au registre"
+              + (r.dejaPresentes ? " (" + r.dejaPresentes + " déjà présente(s), ignorée(s))" : "")
+              + "\n• CGV : " + (r.cgv ? "importées" : "inchangées")
+              + "\n• Document en cours : " + (r.brouillon ? "repris" : "aucun");
+      if (r.brouillon && confirm(msg + "\n\nOuvrir le document repris ?")) {
+        return confirmerQuitter().then(function(ok){
+          if (ok) return api("GET", "/api/documents?id=" + r.brouillon).then(function(row){ ouvrirDepuisServeur(row, false); });
+        });
+      }
+      if (!r.brouillon) alert(msg);
+    });
+  }).catch(function(e){ voile(false); alert("Import impossible : " + e.message); });
 });
 
 /* ---------- Démarrage ---------- */
 majEtatCGV();
 $("prixCrea").value = FORMULES[formule].prix;
 $("mensuel").value  = FORMULES[formule].mensuel;
-chargerForm();                       /* écrase les valeurs par défaut */
-appliquerProduit(); renderDocTabs(); renderFormuleChips(); renderLignes(); render();
+releverDefauts();
+(function(){
+  var local = lireLocal();
+  if (local) {
+    appliquerEtat(local);
+    doc = { id: local.docId || nouvelId(), numero: local.docId ? (local.numero || null) : null,
+            statut: local.docId && local.numero ? "emis" : "brouillon", emisLe: local.emisLe || null,
+            envois: Array.isArray(local.envois) ? local.envois : [], majLe: local.majLe || 0, majServeur: local.majServeur || null };
+  } else {
+    doc.id = nouvelId();
+  }
+  /* Saisie locale pas encore enregistrée en ligne (hors ligne, ou reprise de l'ancienne version) : à envoyer. */
+  syncEnAttente = !!(local && (local.aSync || !local.docId));
+  dernierEnregistre = syncEnAttente ? "" : signature();
+  rafraichirTout();
+  chargerCGVServeur();
+  chargerRegistre();
+  if (local && local.docId) rafraichirDepuisServeur();
+  else if (!local) ouvrirPlusRecent();
+})();
 
 /* La pagination dépend des métriques de la police : on la refait une fois
    les polices chargées, et à chaque logo chargé (hauteur fixée en CSS, mais
@@ -1460,9 +2217,11 @@ window.addEventListener("beforeprint", function(){
   render(); paginer();
   if (impressionValidee) return;
   var r = verifierConformite();
-  if (r.bloquants.length) {
-    $("printBlock").innerHTML = "<b>Impression bloquée : document non conforme.</b><br><br>• "
-      + r.bloquants.map(esc).join("<br>• ") + "<br><br>Corrigez ces points puis utilisez le bouton « Imprimer… » du générateur.";
+  var motifs = r.bloquants.slice();
+  if (!doc.numero) motifs.unshift("Document non émis : son numéro définitif n'est attribué qu'à l'émission.");
+  if (motifs.length) {
+    $("printBlock").innerHTML = "<b>Impression bloquée.</b><br><br>• "
+      + motifs.map(esc).join("<br>• ") + "<br><br>Utilisez le bouton « Imprimer… » du générateur.";
     document.body.classList.add("impressionBloquee");
   }
 });

@@ -12,3 +12,10 @@ desktop.ini
 # Dépendances / build
 node_modules/
 dist/
+
+# Secrets et données locales
+.env
+.env.local
+.env*.local
+.vercel/
+.dev-mails/
