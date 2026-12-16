@@ -400,6 +400,7 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
     <button class="btnLight" id="imprimer" style="margin-top:4px">Imprimer…</button>
     <button class="miniBtn" id="nouveauDoc" style="width:100%; margin-top:6px">Nouveau document — vider les champs</button>
     <p class="hint">Vos saisies sont conservées sur cet ordinateur.</p>
+    <button class="miniBtn" id="exporterDonnees" style="width:100%; margin-top:6px">Exporter mes données (registre + CGV)</button>
   </div>
 
   <div class="resizer no-print" id="resizer" title="Glisser pour agrandir — double-clic pour revenir à la largeur d'origine"></div>
@@ -1414,6 +1415,30 @@ $("nouveauDoc").addEventListener("click", function(){
   if (!confirm("Vider tous les champs et repartir d'un document vierge ?\n\nVos CGV ne sont pas touchées.")) return;
   try { localStorage.removeItem(CLE_FORM); localStorage.removeItem(CLE_FORM_PRECEDENTE); } catch(e){}
   location.reload();
+});
+
+/* ---------- Export des données locales ----------
+   Le localStorage est propre à chaque origine : ce fichier JSON permet de
+   reprendre registre des factures, CGV personnalisées et document en cours
+   dans la version en ligne (import unique). */
+$("exporterDonnees").addEventListener("click", function(){
+  function lire(cle){ try { return JSON.parse(localStorage.getItem(cle) || "null"); } catch(e){ return null; } }
+  var donnees = {
+    format: "ortzia-export",
+    version: 1,
+    exporteLe: new Date().toISOString(),
+    registre: lireRegistre(),
+    cgv: personnalisees() ? CGV : null,          /* null = modèle de cgv.js */
+    brouillon: lire(CLE_FORM) || lire(CLE_FORM_PRECEDENTE)
+  };
+  var blob = new Blob([JSON.stringify(donnees, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ortzia-donnees-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  alert("Export terminé : " + donnees.registre.length + " facture(s) au registre, CGV "
+        + (donnees.cgv ? "personnalisées" : "du modèle") + (donnees.brouillon ? ", document en cours inclus." : "."));
 });
 
 /* ---------- Démarrage ---------- */
