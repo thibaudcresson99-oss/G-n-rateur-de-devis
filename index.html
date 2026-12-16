@@ -22,7 +22,7 @@
   --beige-texte:#4A3B22;
   --titre:#1D2A30;          /* texte fort */
   --texte:#3B4A51;          /* texte courant */
-  --texte-doux:#7A888E;     /* libellés, détails */
+  --texte-doux:#5E6C72;     /* libellés, détails */
   --ligne:#DDE4E7;
   --ligne-forte:#5E7178;
   /* Logo : dégradé bleu nuit -> bleu clair */
@@ -61,18 +61,18 @@ body {
 
 .brandRow { display:flex; align-items:center; gap:14px; padding:0 4px 4px; }
 .brandLogo { height:58px; width:auto; display:block; }
-.brandSub { font-size:9.5px; color:var(--texte-doux); font-weight:500; text-transform:uppercase; letter-spacing:var(--capitales); border-left:1px solid var(--ligne); padding-left:14px; line-height:1.6; }
+.brandSub { font-size:11px; color:var(--texte-doux); font-weight:500; text-transform:uppercase; letter-spacing:var(--capitales); border-left:1px solid var(--ligne); padding-left:14px; line-height:1.6; }
 
 .card { background:var(--ui-carte); border:1px solid var(--ligne); border-radius:var(--r); padding:16px 16px 14px; }
-.h { display:block; font-size:9.5px; font-weight:600; color:var(--petrole); text-transform:uppercase; letter-spacing:var(--capitales); margin-bottom:12px; }
+.h { display:block; font-size:11px; font-weight:600; color:var(--petrole); text-transform:uppercase; letter-spacing:var(--capitales); margin-bottom:12px; }
 
-label.fl { font-size:10.5px; color:var(--texte-doux); font-weight:500; display:block; margin-bottom:4px; }
+label.fl { font-size:12px; color:var(--texte-doux); font-weight:500; display:block; margin-bottom:4px; }
 input, textarea {
   width:100%; border:1px solid var(--ligne); background:#fff; border-radius:var(--r-sm);
-  padding:8px 10px; font-size:12.5px; font-family:inherit; color:var(--titre);
+  padding:8px 10px; font-size:14px; font-family:inherit; color:var(--titre);
   transition:border-color .15s ease, box-shadow .15s ease;
 }
-input::placeholder, textarea::placeholder { color:#A9B5BA; }
+input::placeholder, textarea::placeholder { color:#8A979C; }
 input:focus, textarea:focus { outline:none; border-color:var(--petrole); box-shadow:0 0 0 3px var(--ui-focus); }
 input[type=number] { font-variant-numeric:tabular-nums; }
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
@@ -80,29 +80,29 @@ input[type=number] { font-variant-numeric:tabular-nums; }
 .fld { margin-bottom:9px; }
 .card > .fld:last-child, .card > .grid2:last-child .fld, .card > .grid3:last-child .fld { margin-bottom:0; }
 
-.toggle { display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--titre); cursor:pointer; user-select:none; margin-bottom:10px; }
+.toggle { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--titre); cursor:pointer; user-select:none; margin-bottom:10px; }
 .toggle input { width:16px; height:16px; margin:0; accent-color:var(--petrole); flex-shrink:0; }
 .toggle.off { color:var(--texte-doux); cursor:default; }
 
 button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inherit; font-weight:500; transition:all .15s ease; }
-.btn { padding:12px 16px; font-size:13.5px; width:100%; }
+.btn { padding:12px 16px; font-size:14.5px; width:100%; }
 .btnMain { background:var(--petrole); color:#fff; }
 .btnMain:hover { background:var(--petrole-fonce); }
-.btnLight { background:#fff; color:var(--titre); border:1px solid var(--ligne); width:100%; padding:10px 14px; font-size:12.5px; }
+.btnLight { background:#fff; color:var(--titre); border:1px solid var(--ligne); width:100%; padding:10px 14px; font-size:13.5px; }
 .btnLight:hover { border-color:var(--petrole); color:var(--petrole); }
 .btnLight:disabled { opacity:.5; cursor:default; }
 
-.chip { border:1px solid var(--ligne); background:#fff; color:var(--titre); border-radius:20px; padding:6px 13px; font-size:12px; }
+.chip { border:1px solid var(--ligne); background:#fff; color:var(--titre); border-radius:20px; padding:6px 13px; font-size:13px; }
 .chip:hover { border-color:var(--petrole); }
 .chip.active { background:var(--petrole); color:#fff; border-color:var(--petrole); }
 
 .docTabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.docTab { border:1px solid var(--ligne); background:#fff; color:var(--texte-doux); padding:9px 8px; font-size:11.5px; text-align:center; }
+.docTab { border:1px solid var(--ligne); background:#fff; color:var(--texte-doux); padding:9px 8px; font-size:12.5px; text-align:center; }
 .docTab:hover { border-color:var(--petrole); color:var(--titre); }
 .docTab.active { background:var(--petrole); color:#fff; border-color:var(--petrole); }
 
 .row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
-.addChip { border:1px dashed var(--petrole); background:#F2F7F9; color:var(--petrole); padding:5px 10px; font-size:11px; }
+.addChip { border:1px dashed var(--petrole); background:#F2F7F9; color:var(--petrole); padding:5px 10px; font-size:12px; }
 .addChip:hover { background:var(--petrole); color:#fff; border-style:solid; }
 .addChip.custom { border-color:var(--texte-doux); color:var(--texte-doux); background:#F5F7F8; }
 .addChip.custom:hover { background:var(--texte-doux); color:#fff; }
@@ -112,45 +112,45 @@ button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inh
 .ligneHaut .lab { flex:1; }
 .ligneHaut .qte { width:54px; }
 .ligneHaut .pu { width:86px; }
-.ligne .det { margin-top:6px; font-size:11.5px; padding:6px 10px; }
+.ligne .det { margin-top:6px; font-size:12.5px; padding:6px 10px; }
 .del { background:#F8E9E7; color:var(--danger); width:30px; height:30px; font-size:17px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
 .del:hover { background:var(--danger); color:#fff; }
-.colsLigne { display:flex; gap:6px; font-size:9.5px; color:var(--texte-doux); margin:0 0 4px; padding:0 9px; }
+.colsLigne { display:flex; gap:6px; font-size:11px; color:var(--texte-doux); margin:0 0 4px; padding:0 9px; }
 .colsLigne span:first-child { flex:1; }
 
-.hint { font-size:10.5px; color:var(--texte-doux); text-align:center; margin:6px 0 0; }
-.warn { font-size:11px; color:#7A5A12; background:#FBF4E4; border:1px solid #EAD9AE; border-radius:var(--r-sm); padding:9px 11px; line-height:1.5; margin:10px 0 0; }
+.hint { font-size:12px; color:var(--texte-doux); text-align:center; margin:6px 0 0; }
+.warn { font-size:12px; color:#7A5A12; background:#FBF4E4; border:1px solid #EAD9AE; border-radius:var(--r-sm); padding:9px 11px; line-height:1.5; margin:10px 0 0; }
 
 /* --- Éditeur de CGV (tiroir) --- */
-.cgvEtat { font-size:10.5px; color:var(--texte-doux); margin:8px 0 0; text-align:center; }
+.cgvEtat { font-size:12px; color:var(--texte-doux); margin:8px 0 0; text-align:center; }
 .cgvEtat b { color:var(--petrole); font-weight:600; }
 .drawer { position:fixed; inset:0; background:rgba(16,40,50,.42); z-index:50; display:none; }
 .drawer.open { display:flex; justify-content:flex-end; }
 .drawerPanel { background:var(--ui-fond); width:min(580px,100%); height:100%; display:flex; flex-direction:column; box-shadow:-20px 0 50px rgba(16,40,50,.28); }
 .drawerHead { background:var(--petrole); color:#fff; padding:15px 20px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
-.drawerTitle { font-size:15px; font-weight:300; font-style:italic; }
+.drawerTitle { font-size:16px; font-weight:400; font-style:italic; }
 .drawerClose { background:rgba(255,255,255,.16); color:#fff; width:30px; height:30px; font-size:17px; line-height:1; }
 .drawerClose:hover { background:rgba(255,255,255,.3); }
-.drawerNote { font-size:11px; color:#7A5A12; background:#FBF4E4; border-bottom:1px solid #EAD9AE; padding:9px 20px; line-height:1.45; margin:0; flex-shrink:0; }
+.drawerNote { font-size:12px; color:#7A5A12; background:#FBF4E4; border-bottom:1px solid #EAD9AE; padding:9px 20px; line-height:1.45; margin:0; flex-shrink:0; }
 .drawerBody { flex:1; overflow-y:auto; padding:14px 20px; }
 .drawerFoot { flex-shrink:0; background:#fff; border-top:1px solid var(--ligne); padding:12px 20px; display:flex; gap:8px; flex-wrap:wrap; }
 .drawerFoot .miniBtn { flex:1 1 auto; }
 .artCard { background:#fff; border:1px solid var(--ligne); border-radius:var(--r-sm); padding:12px; margin-bottom:9px; }
-.artNum { font-size:9px; font-weight:600; color:var(--petrole); letter-spacing:var(--capitales); text-transform:uppercase; margin-bottom:7px; }
-.artCard textarea { line-height:1.5; resize:vertical; min-height:96px; font-size:12px; }
+.artNum { font-size:10.5px; font-weight:600; color:var(--petrole); letter-spacing:var(--capitales); text-transform:uppercase; margin-bottom:7px; }
+.artCard textarea { line-height:1.5; resize:vertical; min-height:96px; font-size:13.5px; }
 .artTools { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
-.miniBtn { background:#F5F7F8; color:var(--titre); border:1px solid var(--ligne); padding:6px 11px; font-size:11.5px; }
+.miniBtn { background:#F5F7F8; color:var(--titre); border:1px solid var(--ligne); padding:6px 11px; font-size:12.5px; }
 .miniBtn:hover { border-color:var(--petrole); color:var(--petrole); }
 .miniBtn.danger:hover { border-color:var(--danger); color:var(--danger); background:#F8E9E7; }
 .miniBtn:disabled { opacity:.35; cursor:default; }
 
 /* --- Contrôle de conformité --- */
-.confOk { font-size:12px; color:#1F6B3A; background:#EAF5EE; border:1px solid #BFE0CB; border-radius:var(--r-sm); padding:9px 11px; }
-.confItem { font-size:11.5px; line-height:1.45; padding:7px 10px; border-radius:var(--r-sm); margin-bottom:6px; display:flex; gap:8px; }
+.confOk { font-size:13px; color:#1F6B3A; background:#EAF5EE; border:1px solid #BFE0CB; border-radius:var(--r-sm); padding:9px 11px; }
+.confItem { font-size:12.5px; line-height:1.45; padding:7px 10px; border-radius:var(--r-sm); margin-bottom:6px; display:flex; gap:8px; }
 .confItem:last-child { margin-bottom:0; }
 .confItem.bloq { background:#F8E9E7; color:#7E2419; border:1px solid #EBC3BD; }
 .confItem.avert { background:#FBF4E4; color:#7A5A12; border:1px solid #EAD9AE; }
-.confTag { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; flex-shrink:0; padding-top:2px; min-width:58px; }
+.confTag { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.08em; flex-shrink:0; padding-top:2px; min-width:58px; }
 .confCard.alerte { border-color:var(--danger); box-shadow:0 0 0 3px rgba(178,58,46,.15); }
 .printBlock { display:none; }
 
@@ -166,7 +166,7 @@ button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inh
   width:210mm; height:297mm; background:#fff; position:relative; overflow:hidden;
   display:flex; flex-direction:column; padding:9mm 11mm 6mm;
   box-shadow:0 10px 40px rgba(16,40,50,.13);
-  font-family:var(--sans); font-size:9.4px; font-weight:300; line-height:1.5; color:var(--texte);
+  font-family:var(--sans); font-size:10px; font-weight:400; line-height:1.5; color:var(--texte);
   -webkit-print-color-adjust:exact; print-color-adjust:exact;
 }
 .pgBody { flex:1 1 0; min-height:0; overflow:hidden; display:flex; flex-direction:column; gap:4.6mm; padding-top:5mm; }
@@ -178,61 +178,61 @@ button { border:none; border-radius:var(--r-sm); cursor:pointer; font-family:inh
 .pgHead .sep { align-self:stretch; width:1px; background:rgba(255,255,255,.28); margin:0 auto 0 7mm; }
 .pgHead .droite { text-align:right; }
 .docTitre { font-size:31px; font-weight:300; font-style:italic; line-height:1.1; letter-spacing:-.3px; }
-.docSous { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; margin:2mm 0 2.4mm; opacity:.92; }
-.docMeta { font-size:9px; line-height:1.55; }
+.docSous { font-size:8.2px; letter-spacing:var(--capitales); text-transform:uppercase; margin:2mm 0 2.4mm; opacity:.92; }
+.docMeta { font-size:9.6px; line-height:1.55; }
 
 /* En-tête des pages suivantes */
 .pgHeadSuite { flex-shrink:0; background:var(--petrole); color:#fff; display:flex; align-items:center; justify-content:space-between; height:13mm; padding:0 7mm; }
 .pgHeadSuite .logo { height:9.5mm; width:auto; display:block; }
-.pgHeadSuite .t { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; }
+.pgHeadSuite .t { font-size:8.2px; letter-spacing:var(--capitales); text-transform:uppercase; }
 
 /* En-tête de la page CGV */
 .pgHeadCgv { flex-shrink:0; background:var(--petrole); color:#fff; padding:5.5mm 7mm 5mm; }
 .pgHeadCgv .t { font-size:25px; font-weight:300; font-style:italic; line-height:1.1; }
-.pgHeadCgv .s { font-size:7.6px; letter-spacing:var(--capitales); text-transform:uppercase; margin-top:2mm; opacity:.92; }
+.pgHeadCgv .s { font-size:8.2px; letter-spacing:var(--capitales); text-transform:uppercase; margin-top:2mm; opacity:.92; }
 
 /* Titres de section en petites capitales espacées */
-.lab { font-size:7.4px; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; color:var(--petrole); margin-bottom:1.6mm; }
+.lab { font-size:8px; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; color:var(--petrole); margin-bottom:1.6mm; }
 
 .parties { display:grid; grid-template-columns:1fr 1fr; gap:5mm; }
 .bloc { padding:4mm 4.6mm; }
 .bloc.emet { background:var(--gris-clair); }
 .bloc.client { border:1px solid var(--ligne); }
 .raison { font-size:11.6px; font-weight:600; color:var(--titre); margin-bottom:1mm; }
-.raison small { font-size:8.6px; font-weight:400; color:var(--texte); margin-left:3px; }
+.raison small { font-size:9.2px; font-weight:400; color:var(--texte); margin-left:3px; }
 .kv { line-height:1.6; }
 .kv .k { color:var(--texte-doux); margin-right:5px; }
 .kv .v { color:var(--titre); font-weight:400; }
-.mini { font-size:8.4px; line-height:1.5; margin-bottom:1.2mm; }
+.mini { font-size:9px; line-height:1.5; margin-bottom:1.2mm; }
 
-.objet { color:var(--titre); font-size:10px; font-weight:400; }
+.objet { color:var(--titre); font-size:10.6px; font-weight:400; }
 
 /* Tableau des prestations */
 table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
 .presta col.cQte { width:12%; } .presta col.cPu { width:15%; } .presta col.cTva { width:10%; } .presta col.cTot { width:16%; }
-.presta th { font-size:7.2px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--texte-doux); padding:0 2mm 2mm; border-bottom:1.2px solid var(--ligne-forte); text-align:right; }
+.presta th { font-size:7.8px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--texte-doux); padding:0 2mm 2mm; border-bottom:1.2px solid var(--ligne-forte); text-align:right; }
 .presta th.g { text-align:left; padding-left:0; }
 .presta th.c, .presta td.c { text-align:center; }
 .presta td { padding:2.4mm 2mm; border-bottom:1px solid var(--ligne); vertical-align:top; text-align:right; font-variant-numeric:tabular-nums; color:var(--titre); font-weight:400; }
 .presta td.g { text-align:left; padding-left:0; }
 .presta td.deduc { background:var(--gris-clair); }
-.dTitre { font-weight:600; font-size:9.8px; color:var(--titre); }
-.dDetail { font-size:7.8px; color:var(--texte-doux); font-weight:300; margin-top:.6mm; line-height:1.4; }
-.suiteNote { font-size:7.4px; color:var(--texte-doux); text-align:right; margin-top:1.4mm; font-style:italic; }
+.dTitre { font-weight:600; font-size:10.4px; color:var(--titre); }
+.dDetail { font-size:8.6px; color:var(--texte-doux); font-weight:400; margin-top:.6mm; line-height:1.4; }
+.suiteNote { font-size:8px; color:var(--texte-doux); text-align:right; margin-top:1.4mm; font-style:italic; }
 
 /* Conditions + totaux */
 .bas { display:grid; grid-template-columns:1fr 72mm; gap:9mm; align-items:start; }
-.cond { font-size:8.8px; line-height:1.75; }
+.cond { font-size:9.4px; line-height:1.75; }
 .cond .k { color:var(--texte); }
 .cond .v { color:var(--titre); font-weight:500; }
 .totaux { font-variant-numeric:tabular-nums; }
 .tot { display:flex; justify-content:space-between; padding:2.1mm 2.4mm; border-bottom:1px solid var(--ligne); color:var(--titre); font-weight:400; }
 .tot.doux { color:var(--texte-doux); }
-.tot.ttc { background:var(--petrole-fonce); color:#fff; border:none; padding:2.8mm 2.4mm; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; font-size:8.6px; align-items:center; }
-.tot.ttc span:last-child { letter-spacing:0; font-size:10.5px; font-weight:600; }
+.tot.ttc { background:var(--petrole-fonce); color:#fff; border:none; padding:2.8mm 2.4mm; font-weight:500; letter-spacing:var(--capitales); text-transform:uppercase; font-size:9.2px; align-items:center; }
+.tot.ttc span:last-child { letter-spacing:0; font-size:11.2px; font-weight:600; }
 
-.garantie { background:var(--beige); color:var(--beige-texte); padding:3mm 4.6mm; font-weight:500; font-size:9px; }
-.note { font-size:8.4px; color:var(--texte); line-height:1.6; }
+.garantie { background:var(--beige); color:var(--beige-texte); padding:3mm 4.6mm; font-weight:500; font-size:9.6px; }
+.note { font-size:9px; color:var(--texte); line-height:1.6; }
 .note strong { color:var(--danger); }
 
 .accord { border:1px solid var(--ligne); padding:4mm 4.6mm; min-height:36mm; }
@@ -242,15 +242,15 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
 .accord em { color:var(--texte-doux); }
 
 /* Pied de page légal */
-.pgFoot { flex-shrink:0; border-top:1px solid var(--ligne); padding-top:2.6mm; margin-top:3mm; font-size:7.2px; color:var(--texte-doux); text-align:center; line-height:1.55; position:relative; }
+.pgFoot { flex-shrink:0; border-top:1px solid var(--ligne); padding-top:2.6mm; margin-top:3mm; font-size:7.8px; color:var(--texte-doux); text-align:center; line-height:1.55; position:relative; }
 .pgFoot .num { position:absolute; right:0; bottom:0; font-variant-numeric:tabular-nums; }
 
 /* Page CGV */
 .cgvCols { flex:1 1 0; min-height:0; column-count:2; column-gap:7mm; column-fill:auto; overflow:hidden; }
 .cgvArt { margin:0 0 1.8mm; }
-.cgvArtT { font-size:8px; font-weight:600; color:var(--petrole); margin-bottom:.5mm; break-after:avoid; }
-.cgvArtB { font-size:7.25px; color:var(--texte); line-height:1.42; text-align:justify; margin:0; font-weight:400; }
-.cgvMention { font-size:7.4px; font-style:italic; color:var(--petrole); margin-top:2mm; }
+.cgvArtT { font-size:8.4px; font-weight:600; color:var(--petrole); margin-bottom:.5mm; break-after:avoid; }
+.cgvArtB { font-size:7.7px; color:var(--texte); line-height:1.42; text-align:justify; margin:0; font-weight:400; }
+.cgvMention { font-size:7.9px; font-style:italic; color:var(--petrole); margin-top:2mm; }
 
 /* Pendant la capture PDF : taille réelle, sans ombre */
 .enCapture .scaler { transform:none !important; }
@@ -380,7 +380,6 @@ table.presta { width:100%; border-collapse:collapse; table-layout:fixed; }
       <div class="grid3">
         <div class="fld" id="fldAcompte"><label class="fl">Acompte (%)</label><input id="acompte" type="number" value="30"></div>
         <div class="fld"><label class="fl">Délai (sem.)</label><input id="delai" type="number" value="4"></div>
-        <div class="fld" id="fldRachat"><label class="fl">Rachat HT (€)</label><input id="rachat" type="number" placeholder="ex. 400"></div>
       </div>
     </div>
 
@@ -436,11 +435,10 @@ var ENTREPRISE = {
   nom: "Ortzia",
   forme: "SAS",
   capital: "2 000 €",
-  representant: "Thibaud Cresson, Président"
+  representant: "Iban Paul Ortiz, en qualité de Président, et Thibaud Cresson, en qualité de Directeur général"
 };
 var LOGO_BLANC = "logo-ortzia-blanc.png";
 var TVA = 0.20;
-var REF_ART_RACHAT = "art. 10 des CGV";   /* article « Fin de contrat : rachat » de cgv.js */
 
 var FORMULES = {
   "vitrine-3d": { label:"Vitrine 3D", desc:"Site vitrine premium avec animations 3D interactives (WebGL)", prix:2500, mensuel:69 },
@@ -496,7 +494,7 @@ var RENOMMES = { siretOrtzi:"siret", mailOrtzi:"mailEm", cSiret:"cSiren" };
 var CHAMPS = ["numero","date","validite","refDevis","echeance",
               "siret","tvaEm","adrSiege","mailEm","telEm","webEm",
               "cNom","cAdr","cCp","cSiren","cTva","cContact","cMail","cTel",
-              "objet","prixCrea","mensuel","acompte","delai","rachat",
+              "objet","prixCrea","mensuel","acompte","delai",
               "nfcQte","nfcPu","nfcDetail"];
 
 var formule = "pro";
@@ -631,7 +629,6 @@ function appliquerProduit(){
   $("cardFormule").style.display = nfc ? "none" : "";
   $("cardAbo").style.display     = nfc ? "none" : "";
   $("fldAcompte").style.display  = nfc ? "none" : "";
-  $("fldRachat").style.display   = nfc ? "none" : "";
   Array.prototype.forEach.call(document.querySelectorAll(".optSite"), function(e){ e.style.display = nfc ? "none" : ""; });
   renderProduitTabs();
 }
@@ -706,7 +703,6 @@ function render(){
   var mens     = Number($("mensuel").value)||0;
   var acPct    = Number($("acompte").value)||0;
   var delai    = Number($("delai").value)||0;
-  var rachat   = $("rachat").value === "" ? null : Number($("rachat").value)||0;
   var nfc      = produit === "nfc";
   var avecAbo  = $("avecAbo").checked && !nfc;
   var facture  = estFacture();
@@ -775,8 +771,6 @@ function render(){
     cond = [["Acompte à la commande", acPct + " % soit " + euro(acTTC) + " TTC"],
             ["Solde de la création", "à la mise en ligne (" + euro(soldeTTC) + " TTC)"],
             ["Délai de réalisation", delai + " semaines après acompte"]];
-    if (avecAbo) cond.push(["Prix de rachat du site",
-            (rachat === null ? "……… €" : euro(rachat)) + " HT " + (avecCGV ? "(" + REF_ART_RACHAT + ")" : "(en fin d'engagement)")]);
     cond.push(["Règlement", "virement bancaire"]);
   }
   /* Sans CGV jointes, les pénalités de retard (art. L.441-10 C. com.) figurent sur le document. */
@@ -786,8 +780,8 @@ function render(){
   var signe = docType === "bon" ? "du bon de commande" : "du devis";
   var garantie = (facture || nfc) ? "" :
       (avecCGV
-        ? "Garantie satisfait ou remboursé 30 jours après la mise en ligne. La signature " + signe + " vaut acceptation des CGV jointes."
-        : "Garantie satisfait ou remboursé 30 jours après la mise en ligne (hors acompte). La signature " + signe + " vaut acceptation de la présente offre.");
+        ? "Retouches incluses pendant toute la durée du contrat de 12 mois. La signature " + signe + " vaut acceptation des CGV jointes."
+        : "Retouches incluses pendant toute la durée du contrat de 12 mois. La signature " + signe + " vaut acceptation de la présente offre.");
 
   /* --- Émetteur --- */
   var enFormation = !siret;
@@ -857,7 +851,7 @@ function render(){
   modele = {
     titre: DOCS[docType].titre, sous: PRODUITS[produit].sous, num:num, date:date, meta2:meta2,
     blocs: blocs, pied: pied, cgv: avecCGV,
-    calc: { presta:presta, ht:ht, ttc:ttc, acPct:acPct, rachat:rachat, avecAbo:avecAbo, mens:mens, delai:delai, nfc:nfc }
+    calc: { presta:presta, ht:ht, ttc:ttc, acPct:acPct, avecAbo:avecAbo, mens:mens, delai:delai, nfc:nfc }
   };
 
   sauverForm();
@@ -1258,7 +1252,6 @@ function verifierConformite(){
     if (v && d && v < d) B.push("La date de validité est antérieure à la date du document.");
     if (!(c.delai > 0)) A.push("Délai " + (c.nfc ? "de livraison" : "de réalisation") + " non renseigné.");
     if (!c.nfc && (c.acPct < 0 || c.acPct > 100)) B.push("Acompte : pourcentage entre 0 et 100 attendu.");
-    if (c.avecAbo && c.rachat === null) A.push("Prix de rachat non renseigné : le document affichera « ……… € ».");
     if (c.avecAbo && !(c.mens > 0)) A.push("Abonnement inclus mais montant mensuel nul.");
     if (docType === "bon" && !val("refDevis")) A.push("Bon de commande sans référence au devis.");
   }
