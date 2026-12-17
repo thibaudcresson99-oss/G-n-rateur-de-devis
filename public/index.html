@@ -693,6 +693,51 @@ var CHAMPS = ["date","validite","refDevis","echeance",
               "nfcLabel","nfcDetail","nfcQte","nfcTtc"];
 var EMETTEUR = ["siret","tvaEm","adrSiege","mailEm","telEm","webEm"];   /* repris d'un document à l'autre */
 
+/* ---------- Coordonnées de l'entreprise : enregistrées une fois ----------
+   Gardées sur l'appareil et en ligne (/api/emetteur), partagées entre PC et
+   mobile. Chaque nouveau document (et chaque brouillon où elles manquent)
+   les reprend ; un document émis garde celles de son émission. */
+var CLE_EMETTEUR = "ortzia.emetteur.v1";
+function lireProfil(){
+  try { var p = JSON.parse(localStorage.getItem(CLE_EMETTEUR) || "null"); return p && typeof p === "object" ? p : null; }
+  catch(e){ return null; }
+}
+var profilEmetteur = lireProfil();
+function profilVide(p){ return !p || EMETTEUR.every(function(id){ return !p[id]; }); }
+/* Remplit les champs émetteur vides ; renvoie true si un champ a changé. */
+function appliquerProfil(){
+  if (!profilEmetteur) return false;
+  var change = false;
+  EMETTEUR.forEach(function(id){
+    if (!$(id).value.trim() && profilEmetteur[id]) { $(id).value = profilEmetteur[id]; change = true; }
+  });
+  return change;
+}
+var minuteurProfil = null;
+function sauverProfil(){
+  var p = {};
+  EMETTEUR.forEach(function(id){ p[id] = $(id).value.trim(); });
+  profilEmetteur = p;
+  try { localStorage.setItem(CLE_EMETTEUR, JSON.stringify(p)); } catch(e){}
+  clearTimeout(minuteurProfil);
+  minuteurProfil = setTimeout(function(){ api("PUT", "/api/emetteur", { emetteur:p }).catch(function(){}); }, 1000);
+}
+function chargerProfilServeur(){
+  return api("GET", "/api/emetteur").then(function(r){
+    var enLigne = r && r.emetteur && !profilVide(r.emetteur);
+    /* Reprises d'un ancien document : celles de cet appareil priment si elles existent. */
+    if (enLigne && r.repris && !profilVide(profilEmetteur)) enLigne = false;
+    if (enLigne) {
+      profilEmetteur = r.emetteur;
+      try { localStorage.setItem(CLE_EMETTEUR, JSON.stringify(profilEmetteur)); } catch(e){}
+      if (r.repris) api("PUT", "/api/emetteur", { emetteur:profilEmetteur }).catch(function(){});
+    } else if (!profilVide(profilEmetteur)) {
+      api("PUT", "/api/emetteur", { emetteur:profilEmetteur }).catch(function(){});
+    }
+    if (!doc.numero && appliquerProfil()) { render(); sauverForm(); }
+  }, function(){});
+}
+
 /* Produit prédéfini : un tap dans la carte « Produit ». */
 var PRESET_NFC = { label:"Plaque NFC avis Google",
                    detail:"Plaque personnalisée programmée vers votre fiche Google, prête à poser",
@@ -797,6 +842,7 @@ function reinitialiser(garderEmetteur){
   if (garderEmetteur) EMETTEUR.forEach(function(id){ em[id] = $(id).value; });
   CHAMPS.forEach(function(id){ $(id).value = DEFAUTS[id] || ""; });
   EMETTEUR.forEach(function(id){ if (em[id] !== undefined) $(id).value = em[id]; });
+  appliquerProfil();
   formule = "pro"; produit = "site"; docType = "devis";
   lignesPar = { site:[], nfc:[] }; lignes = lignesPar.site;
   $("prixCrea").value = FORMULES[formule].prix;
@@ -836,8 +882,9 @@ function ouvrirDepuisServeur(row, dupliquer){
             majServeur:row.maj_le || null };
   }
   dernierEnregistre = dupliquer ? "" : signature();
+  var complete = !doc.numero && appliquerProfil();   /* brouillon : complète les coordonnées manquantes */
   rafraichirTout();
-  sauverLocal();
+  if (complete) sauverForm(); else sauverLocal();
 }
 
 /* ---------- Enregistrement automatique en ligne ---------- */
@@ -1506,6 +1553,8 @@ window.addEventListener("resize", ajusterEchelle);
 })();
 
 CHAMPS.forEach(function(id){ $(id).addEventListener("input", render); });
+/* Une coordonnée modifiée sur un brouillon devient celle de tous les prochains documents. */
+EMETTEUR.forEach(function(id){ $(id).addEventListener("input", function(){ if (!doc.numero) sauverProfil(); }); });
 $("avecAbo").addEventListener("change", render);
 $("avecCGV").addEventListener("change", render);
 
@@ -2198,7 +2247,11 @@ releverDefauts();
   /* Saisie locale pas encore enregistrée en ligne (hors ligne, ou reprise de l'ancienne version) : à envoyer. */
   syncEnAttente = !!(local && (local.aSync || !local.docId));
   dernierEnregistre = syncEnAttente ? "" : signature();
+  /* Première utilisation : les coordonnées déjà saisies deviennent celles de l'entreprise. */
+  if (profilVide(profilEmetteur) && EMETTEUR.some(function(id){ return $(id).value.trim(); })) sauverProfil();
+  else if (!doc.numero && appliquerProfil()) sauverForm();
   rafraichirTout();
+  chargerProfilServeur();
   chargerCGVServeur();
   chargerRegistre();
   if (local && local.docId) rafraichirDepuisServeur();
